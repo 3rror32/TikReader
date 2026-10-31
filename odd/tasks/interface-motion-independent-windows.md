@@ -39,7 +39,7 @@ The selected `subtle` or `expressive` level is currently overridden by the Windo
 
 ## Tasks
 
-- [ ] MOTION-1 — Add regression coverage, implement explicit motion selection independently of Windows, verify, and commit the implementation.
+- [x] MOTION-1 — Add regression coverage, implement explicit motion selection independently of Windows, verify, and commit the implementation.
 
 ## Route and estimate
 
@@ -62,6 +62,6 @@ The selected `subtle` or `expressive` level is currently overridden by the Windo
 - GREEN observed after implementation and harness cleanup: `node --test tests/test_sidebar_navigation.cjs` passed 15/15; `node --test tests/test_motion_system.cjs` passed 9/9.
 - One intermediate post-implementation run exposed test-harness assumptions about `Element.closest` and the removed OS change listener; a follow-up run exposed one remaining stale helper call. Both were corrected, and the final exact commands pass.
 - `git diff --check` passed. Structural readback confirmed that only an explicit reduced selection sets the reduced classes/data state; the global Windows media override is absent.
-- Implementation commit pending; do not mark MOTION-1 complete until the work unit is committed.
+- Implementation work unit committed as `f4dc63f43aadbbd2d90b0e97171f323bd1633383` (`feat(motion): honor TikReader motion selection`); it includes the task document, tests, and behavior.
 - Engram mirror pending; no memory tool was available.
-- Next step: commit the verified implementation and this task document, then record the implementation commit identity in a documentation evidence commit.
+- Next step: commit this task-document evidence update as a small documentation work unit.
