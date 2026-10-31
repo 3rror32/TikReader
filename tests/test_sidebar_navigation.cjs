@@ -7,6 +7,17 @@ const sidebar = fs.readFileSync('web/static/sidebar.js', 'utf8');
 const navigationHelp = fs.readFileSync('web/static/navigation_help.js', 'utf8');
 const styles = fs.readFileSync('web/static/sidebar.css', 'utf8');
 const refinements = fs.readFileSync('web/static/live_refinement.css', 'utf8');
+const motionStyles = fs.readFileSync('web/static/motion_system.css', 'utf8');
+
+test('explicit menu motion selection is independent of the Windows preference', () => {
+  assert.match(sidebar,/function motionAllowed\(\) \{ return storedMotionLevel\(\) !== 'reduced'; \}/);
+  assert.match(sidebar,/document\.documentElement\.dataset\.motionLevel = selected;/);
+  assert.match(sidebar,/motionStatus\.textContent = selected === 'reduced'/);
+  assert.doesNotMatch(sidebar,/systemReducedMotion\.matches/);
+  assert.match(sidebar,/if \(saved === 'off'\) return 'reduced'/);
+  assert.match(sidebar,/saved === 'on' \|\| !\['reduced', 'subtle', 'expressive'\]\.includes\(saved\)/);
+  assert.doesNotMatch(motionStyles,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+});
 
 test('primary and advanced menu disclosures share one visual contract', () => {
   assert.match(styles,/:is\(\.nav-group>details,\.nav-advanced-section\)>summary\{/);

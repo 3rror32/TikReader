@@ -59,11 +59,3 @@ body.menu-motion-reduced *::after {
   transition: none !important;
   scroll-behavior: auto !important;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *:not(.mic-caption-word), *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
-  }
-}
