@@ -1,22 +1,32 @@
-# TikReader 1.0.0.9 Beta — release notes draft
+# TikReader 1.0.0.10 Beta — release notes draft
 
 This beta feature overview does not certify the installer or real-broadcast integrations. See the known limitations and validation checklist before installation.
 
 ## Windows package
 
-Release asset: `TikReader-1.0.0.9-Beta-Setup.exe` for Windows 10/11 x64. The installer includes an isolated Python runtime, PySide6/Qt WebEngine, and the Spanish Vosk caption model. Optional Kokoro voices download separately; custom RVC requires separate preparation.
+Planned release asset: `TikReader-1.0.0.10-Beta-Setup.exe` for Windows 10/11 x64. The packaging configuration includes an isolated Python runtime, PySide6/Qt WebEngine, and the Spanish Vosk caption model. Optional Kokoro voices download separately; custom RVC requires separate preparation.
 
 ## Package verification
 
-The supplied installer is **311,463,245 bytes**. Its SHA-256 was recomputed locally and matches the recorded build evidence:
+No 1.0.0.10 installer has been built or validated as part of this preparation. Installer size, SHA-256, binary source commit, distributed-source comparison, packaged-runtime checks, clean-Windows checks, and hosted CI results are pending for the selected delivery commit.
 
-```text
-7cb6b5eb1cc0dddddc03aa95d6cda8e2633fa5de7e14438baeb6a9efe34b0946
-```
+Earlier installers and reports describe older candidates and are not validation evidence for 1.0.0.10. No application tests or builds were run during this metadata/documentation preparation.
 
-Binary source commit: `6081fcff8090219e60142281d347ea0817dd30c9`. The final compile log records successful installer construction. All 694 checked distributed source files match this runtime candidate. Six packaged-runtime checks passed on the development machine: bundled-runtime startup, Spanish Vosk inclusion, separate data storage, diagnostic fields, full shutdown, and reopening with retained preferences. The independent local general check passed 409 Python tests, 345 Node tests, Ruff, overlay build, and installer checks, with 68% coverage. These are observed local results; final hosted CI verification remains pending. They do not certify clean-Windows installation or a real broadcast.
+After a matching installer and checksum are produced, verify the downloaded installer against its `SHA256SUMS.txt`. Local reports containing private paths are not release attachments.
 
-Verify the downloaded installer using the attached `SHA256SUMS.txt`. Local reports containing private paths are not release attachments.
+## Changes since 1.0.0.9
+
+This summary follows local commits after `v1.0.0.9` through `a4ec70ea961b9c9f45e67d46b7a2a1b3a5fb4728`; that revision is the feature-history boundary, not a new installer source certification.
+
+- TikTok LIVE remembers the last username, and the comment connector updates its signing fallback (`495c099`, `3ba761c`).
+- Voice controls customize spoken names and greetings, honor the selected name mode, clarify account/profile labels, and repair comment-reading toggle behavior (`e5f9c4e`, `a6ca1c9`, `1af7259`, `968516c`).
+- Minecraft adds a persistent paced gift queue, queue activity and countdown feedback, gift identity/action provenance, and gift announcements (`56e6306`, `92ac82a`, `8f77b23`, `29104fe`, `b49565b`, `7b4037e`).
+- Gift and action pickers support search; simulated Minecraft gifts resolve saved mappings and catalog identifiers (`675c8fa`, `5e5f77a`, `f4134d7`, `4fa5a9e`, `ce4797d`).
+- The simulator improves keyboard navigation, retry/focus behavior, mobile clearance, and explanations of real effects (`7feda1f`, `edb075c`, `0edad03`, `3ee74e1`, `f8c2e7f`).
+- Minecraft interactions add chat bubbles and a community wolf (`a0a8198`).
+- Stream Buddies refreshes sprite atlases, adds and expands animated Pokemon, and adds classic anime characters (`e5ba3e6`, `4d91812`, `25b1f74`, `a4ec70e`).
+- Desktop updates address native palette polling and Windows GPU compositor glitches; sidebar navigation alignment and Studio controls also receive updates (`1f43ac1`, `b4f9543`, `dcd2f30`, `a4ec70e`).
+- Presenter mode is removed from the operator interface (`9d7976c`).
 
 ## Feature overview
 
@@ -28,7 +38,7 @@ Verify the downloaded installer using the attached `SHA256SUMS.txt`. Local repor
 
 ## Installation and updates
 
-Download the installer attached to the published release, close TikReader, install, and open it from the Start menu. Updates retain personal data. See [installation instructions](https://github.com/3rror32/TikReader/blob/main/docs/BETA_INSTALACION.md).
+Once this candidate is validated and published, download its attached installer, close TikReader, install, and open it from the Start menu. Updates are designed to retain personal data; retention still needs validation for this candidate. See [installation instructions](https://github.com/3rror32/TikReader/blob/main/docs/BETA_INSTALACION.md).
 
 ## Known limitations
 
