@@ -7,8 +7,61 @@
  function section(parent,title){const d=el('details');d.className='setting-card';d.append(el('summary',title));parent.append(d);return d;}
  const preflight=document.querySelector('[data-section=preflight]');
  const center=section(preflight,'Centro de estado del LIVE');center.id='live-status-center';const stateText=el('p');stateText.setAttribute('role','status');center.append(stateText,button('Revisión guiada',()=>{guide.open=true;guide.scrollIntoView({block:'nearest'});}));
+ const performancePanel=el('section'),performanceRows=el('dl'),performanceState=el('p'),performanceAdvice=el('ul');
+ performancePanel.setAttribute('aria-label','Rendimiento del LIVE');
+ performanceRows.style.display='grid';performanceRows.style.gridTemplateColumns='minmax(0, 1fr) minmax(0, 2fr)';performanceRows.style.gap='.4rem 1rem';
+ const readouts={};
+ for(const [key,label] of [['cpu','CPU del equipo'],['memory','RAM del equipo'],['gpu','GPU NVIDIA'],['http','Respuesta local · último minuto'],['errors','Errores · último minuto'],['queue','Efectos de este estudio']]){
+  const value=el('dd','Esperando lectura…');value.style.margin='0';readouts[key]=value;performanceRows.append(el('dt',label),value);
+ }
+ performanceState.setAttribute('role','status');
+ performancePanel.append(el('h3','Rendimiento durante el LIVE'),performanceState,performanceRows,performanceAdvice,
+  el('p','Se actualiza cada 5 s con este panel visible; GPU cada 30 s si está disponible. La CPU de TikReader es su parte de la capacidad total del equipo. La GPU muestra la mayor carga entre las NVIDIA detectadas. Las respuestas HTTP son locales: no miden el retraso de TikTok, la voz ni la salida de OBS.'));
+ center.append(performancePanel);
+ const measured=value=>typeof value==='number'&&Number.isFinite(value);
+ const percent=value=>measured(value)?`${value.toFixed(1)} %`:'No disponible';
+ function showPerformance(data,roundtrip){
+  const m=data.metrics||{},r=m.resources||{},h=m.http_recent||{},gpu=r.gpu||{};
+  const warnings=[],tips=[];
+  readouts.cpu.textContent=`${percent(r.cpu_percent)} · TikReader: ${percent(r.process_cpu_percent)}`;
+  readouts.memory.textContent=percent(r.memory_percent);
+  readouts.gpu.textContent=gpu.available?percent(gpu.percent):gpu.status==='sampling'?'Obteniendo lectura…':'No disponible';
+  const milliseconds=value=>measured(value)?`${Math.round(value)} ms`:'sin datos';
+  readouts.http.textContent=`Media: ${milliseconds(h.average_ms)} · Máxima: ${milliseconds(h.max_ms)} · Consulta de salud: ${milliseconds(roundtrip)}`;
+  readouts.errors.textContent=`${h.errors_5xx??0} errores del servidor (5xx) · ${h.slow_requests??0} solicitudes de 1 s o más · ${h.requests??0} completadas`;
+  const queues=window.TikReaderEffects?.stats(),visual=queues?.visual?.pending,audio=queues?.audio?.pending;
+  readouts.queue.textContent=measured(visual)&&measured(audio)?`${visual} visuales pendientes · ${audio} sonidos pendientes`:'Sin lectura de colas';
+  if(r.cpu_percent>=85){warnings.push('CPU alta');tips.push('Cierra aplicaciones que no uses y reduce efectos o fuentes activas en el programa de streaming.');}
+  if(r.memory_percent>=85){warnings.push('RAM alta');tips.push('Cierra pestañas y aplicaciones que no necesites para liberar memoria.');}
+  if(gpu.available&&gpu.percent>=90){warnings.push('GPU alta');tips.push('Reduce la resolución o los FPS del programa de streaming y simplifica videos y efectos.');}
+  if(h.slow_requests>0||h.average_ms>=500||roundtrip>=1000){warnings.push('Respuestas lentas');tips.push('Reduce reglas y efectos simultáneos; si usas acceso por LAN, revisa también la conexión con este equipo.');}
+  if(h.errors_5xx>0){warnings.push('Errores del servidor');tips.push('Revisa los registros locales de TikReader y qué acción falló antes de repetirla.');}
+  if(visual>=5||audio>=5){warnings.push('Efectos acumulados');tips.push('Aumenta los intervalos entre reglas o usa Reemplazar u Omitir en Control de saturación.');}
+  const missing=!measured(r.cpu_percent)||!measured(r.memory_percent)||!gpu.available;
+  performanceState.textContent=warnings.length?`Atención: ${warnings.join(' · ')}.`:missing?'Sin alertas en las métricas disponibles; algunas lecturas aún no están disponibles.':'Sin alertas en las métricas disponibles.';
+  performanceAdvice.replaceChildren(...tips.map(t=>el('li',t)));
+  if(!gpu.available)performanceAdvice.append(el('li','Si necesitas comprobar la GPU ahora, abre Rendimiento en el Administrador de tareas. La ausencia de esta lectura no indica un fallo del LIVE.'));
+ }
  let snapshot=null,inflight=false;
- async function state(){if(!center.open||preflight.hidden||document.hidden)return;if(inflight)return;inflight=true;try{snapshot=await api('/live-tools/state');const d=snapshot;const times=Object.values(d.diagnostics).filter(x=>typeof x==='number');const age=times.length?Math.max(0,Math.floor(Date.now()/1000-Math.max(...times))):null;stateText.textContent=`${d.connected?'LIVE conectado':d.connecting?'Conectando':'Sin LIVE: conecta una cuenta en transmisión'} · ${$('tts-state').textContent} · ${d.audit.active} reglas activas · ${d.audit.pending} pasos pendientes · ${age===null?'Sin eventos recibidos':`Último dato recibido hace ${age}s (no es una medición de latencia de TikTok)`}${d.audit.muted?' · Emisión silenciada: revisa y pulsa Reanudar voz y efectos':''}${d.audit.issues.length?' · Hay archivos ausentes: revisa reglas':''}`;}catch(_){stateText.textContent='Servidor sin respuesta. Revisa que TikReader siga abierto; no se confirma recepción en vivo.';}finally{inflight=false;}}
+ async function state(){
+  if(!center.open||preflight.hidden||document.hidden||inflight)return;
+  inflight=true;
+  try{
+   const started=performance.now();
+   const [live,health]=await Promise.allSettled([api('/live-tools/state'),api('/health').then(data=>({data,roundtrip:performance.now()-started}))]);
+   if(live.status==='fulfilled'){
+    snapshot=live.value;const d=snapshot;
+    const times=Object.values(d.diagnostics).filter(x=>typeof x==='number');const age=times.length?Math.max(0,Math.floor(Date.now()/1000-Math.max(...times))):null;
+    stateText.textContent=`${d.connected?'LIVE conectado':d.connecting?'Conectando':'Sin LIVE: conecta una cuenta en transmisión'} · ${$('tts-state').textContent} · ${d.audit.active} reglas activas · ${d.audit.pending} pasos pendientes · ${age===null?'Sin eventos recibidos':`Último dato recibido hace ${age}s (no es una medición de latencia de TikTok)`}${d.audit.muted?' · Emisión silenciada: revisa y pulsa Reanudar voz y efectos':''}${d.audit.issues.length?' · Hay archivos ausentes: revisa reglas':''}`;
+   }else stateText.textContent='Servidor sin respuesta. Revisa que TikReader siga abierto; no se confirma recepción en vivo.';
+   if(health.status==='fulfilled')showPerformance(health.value.data,health.value.roundtrip);
+   else{
+    performanceState.textContent='No se pudo actualizar el rendimiento. Revisa que TikReader siga abierto.';
+    for(const value of Object.values(readouts))value.textContent='Sin lectura actual';
+    performanceAdvice.replaceChildren();
+   }
+  }finally{inflight=false;}
+ }
  center.addEventListener('toggle',()=>{if(center.open)state();});setInterval(state,5000);
  const guide=section(document.querySelector('[data-section=preflight]'),'Prueba guiada del LIVE'),guideResult=el('div');
  function showGuide(d){guideResult.replaceChildren();if(!d.test){guideResult.textContent='Inicia una prueba durante un LIVE real.';return;}const t=d.test;guideResult.append(el('p',`Inicio: ${new Date(t.started*1000).toLocaleString((window.I18n?.locale || 'es-419'),{hour12:true})} · ${t.same_session?'Misma sesión':'Cambió la sesión: inicia otra prueba'}`));for(const [key,label] of [['comments','Comentarios nuevos'],['like_events','Eventos de likes'],['gifts','Unidades de regalos']])guideResult.append(el('p',`${label}: ${t.observed?.[key]?'observados desde el inicio':'pendiente, no demuestra un fallo'}`));for(const [key,label] of [['audio','Audio escuchado'],['likes_match','Likes comparados con TikTok'],['viewers_match','Espectadores comparados con TikTok'],['reconnect','Reconexión comprobada']]){const row=el('div');row.append(el('p',`${label}: ${t.manual[key]===undefined?'sin verificar':t.manual[key].passed?'confirmado por ti':'falló según tu comprobación'}`),button('Confirmar '+label,async()=>showGuide(await api('/live-tools/guided',{action:'mark',check:key,passed:true}))),button('Registrar fallo: '+label,async()=>showGuide(await api('/live-tools/guided',{action:'mark',check:key,passed:false}))));guideResult.append(row);}}

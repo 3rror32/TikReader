@@ -23,10 +23,7 @@ def register_system_routes(app, runtime, config, metrics):
     @app.after_request
     def security_headers(response):
         elapsed = time.perf_counter() - getattr(request, '_tikreader_started', time.perf_counter())
-        if elapsed >= 1:
-            metrics.increment('slow_requests')
-        if response.status_code >= 500:
-            metrics.increment('http_5xx')
+        metrics.observe_http(elapsed, response.status_code)
         response.headers.setdefault('X-Content-Type-Options', 'nosniff')
         response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
         response.headers.setdefault('Referrer-Policy', 'no-referrer')
