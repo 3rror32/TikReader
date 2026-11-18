@@ -41,6 +41,7 @@ The latest local tag and application version are 1.0.0.9, while the current main
 
 ## Progress and next step
 - RELEASE-1 is complete on local branch `codex/release-1-0-0-10`; current app version/tag is `1.0.0.10` / prior tag `v1.0.0.9`.
+- RELEASE-1 work-unit commit: `8bf60b2` (`chore(release): prepare 1.0.0.10 beta metadata`).
 - `git diff --check` passed; structural readback and independent review confirmed version alignment, Beta branding, history references, and pending build evidence. Tests and builds were not run.
 - RELEASE-2 remains pending: the documented build downloads Python from `python.org` and packages from the configured PyPI index when uncached, writes/replaces outputs under `release/`, and deletes old backups/artifacts after success. No build or cleanup has run.
 - Engram mirror and native receipt review remain unavailable in this environment.
