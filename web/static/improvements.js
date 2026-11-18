@@ -23,5 +23,59 @@
  async function preflight(){readinessState.replaceChildren();const [health,live]=await Promise.all([api('/health'),api('/production/preflight')]);const checks=[['Servidor local',health.application==='TikReader'],['Base de datos',health.archive?.integrity==='ok'],['Conexión TikTok',live.tiktok],['Historial',live.archive],['Likes recibidos',live.likes_known],['Espectadores recibidos',live.viewers_known],['Escena Charla',live.scene==='talk'],['Modo emergencia apagado',!live.emergency]];for(const [name,ok] of checks){const row=el('p',`${ok?'✓':'⚠'} ${name}`);row.dataset.state=ok?'ok':'warning';readinessState.append(row);}readinessNotice.textContent=`Modo ${health.mode==='lan'?'LAN':'solo este equipo'} · activo ${Math.floor((health.metrics?.uptime_seconds||0)/60)} min · solicitudes ${health.metrics?.http_requests||0}`;}
  readiness.append(el('p','Comprueba lo esencial antes de iniciar. Los contadores pueden seguir pendientes hasta que TikTok entregue el primer evento.'),readinessState,button('Ejecutar revisión',preflight),button('Activar modo seguro',async()=>{await api('/production/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({emergency:true,scene:'pause'})});readinessNotice.textContent='Modo seguro activado: widgets y automatizaciones públicas quedan en pausa.';await preflight();}),readinessNotice);diagnostics.prepend(readiness);preflight().catch(e=>{readinessNotice.textContent=e.message;});
  for(const card of [...diagnostics.querySelectorAll('.setting-card')]){const details=el('details'),summary=el('summary',card.querySelector('h3')?.textContent||'Detalles técnicos');card.before(details);details.append(summary,card);}
+ const performanceDetails=el('details');
+ const performancePanel=el('article'),performanceRows=el('dl'),performanceState=el('p'),performanceAdvice=el('ul');
+ performancePanel.className='setting-card';
+ performancePanel.setAttribute('aria-label','Rendimiento del LIVE');
+ performanceRows.style.display='grid';performanceRows.style.gridTemplateColumns='minmax(0, 1fr) minmax(0, 2fr)';performanceRows.style.gap='.4rem 1rem';
+ const readouts={};
+ for(const [key,label] of [['cpu','CPU del equipo'],['memory','RAM del equipo'],['gpu','GPU NVIDIA'],['http','Respuesta local · último minuto'],['errors','Errores · último minuto']]){
+  const value=el('dd','Esperando lectura…');value.style.margin='0';readouts[key]=value;performanceRows.append(el('dt',label),value);
+ }
+ performanceState.setAttribute('role','status');
+ performancePanel.append(el('h3','Rendimiento durante el LIVE'),performanceState,performanceRows,performanceAdvice,
+  el('p','Se actualiza cada 5 s con este panel visible; GPU cada 30 s si está disponible. La CPU de TikReader es su parte de la capacidad total del equipo. La GPU muestra la mayor carga entre las NVIDIA detectadas. Las respuestas HTTP son locales: no miden el retraso de TikTok, la voz ni la salida de OBS.'));
+ performanceDetails.append(el('summary','Rendimiento durante el LIVE'),performancePanel);
+ diagnostics.prepend(performanceDetails);
+ const measured=value=>typeof value==='number'&&Number.isFinite(value);
+ const percent=value=>measured(value)?`${value.toFixed(1)} %`:'No disponible';
+ function showPerformance(data,roundtrip){
+  const m=data.metrics||{},r=m.resources||{},h=m.http_recent||{},gpu=r.gpu||{};
+  const warnings=[],tips=[];
+  readouts.cpu.textContent=`${percent(r.cpu_percent)} · TikReader: ${percent(r.process_cpu_percent)}`;
+  readouts.memory.textContent=percent(r.memory_percent);
+  readouts.gpu.textContent=gpu.available?percent(gpu.percent):gpu.status==='sampling'?'Obteniendo lectura…':'No disponible';
+  const milliseconds=value=>measured(value)?`${Math.round(value)} ms`:'sin datos';
+  readouts.http.textContent=`Media: ${milliseconds(h.average_ms)} · Máxima: ${milliseconds(h.max_ms)} · Consulta de salud: ${milliseconds(roundtrip)}`;
+  readouts.errors.textContent=`${h.errors_5xx??0} errores del servidor (5xx) · ${h.slow_requests??0} solicitudes de 1 s o más · ${h.requests??0} completadas`;
+  if(r.cpu_percent>=85){warnings.push('CPU alta');tips.push('Cierra aplicaciones que no uses y reduce efectos o fuentes activas en el programa de streaming.');}
+  if(r.memory_percent>=85){warnings.push('RAM alta');tips.push('Cierra pestañas y aplicaciones que no necesites para liberar memoria.');}
+  if(gpu.available&&gpu.percent>=90){warnings.push('GPU alta');tips.push('Reduce la resolución o los FPS del programa de streaming y simplifica videos y efectos.');}
+  if(h.slow_requests>0||h.average_ms>=500||roundtrip>=1000){warnings.push('Respuestas lentas');tips.push('Reduce reglas y efectos simultáneos; si usas acceso por LAN, revisa también la conexión con este equipo.');}
+  if(h.errors_5xx>0){warnings.push('Errores del servidor');tips.push('Revisa los registros locales de TikReader y qué acción falló antes de repetirla.');}
+  const missing=!measured(r.cpu_percent)||!measured(r.memory_percent)||!gpu.available;
+  performanceState.textContent=warnings.length?`Atención: ${warnings.join(' · ')}.`:missing?'Sin alertas en las métricas disponibles; algunas lecturas aún no están disponibles.':'Sin alertas en las métricas disponibles.';
+  performanceAdvice.replaceChildren(...tips.map(t=>el('li',t)));
+  if(!gpu.available)performanceAdvice.append(el('li','Si necesitas comprobar la GPU ahora, abre Rendimiento en el Administrador de tareas. La ausencia de esta lectura no indica un fallo del LIVE.'));
+ }
+ let performanceInflight=false,performanceLastPoll=-Infinity;
+ async function pollPerformance(){
+  const now=performance.now();
+  if(!performanceDetails.open||diagnostics.hidden||document.hidden||!performanceDetails.getClientRects().length||performanceInflight||now-performanceLastPoll<5000)return;
+  performanceInflight=true;performanceLastPoll=now;
+  try{
+   const response=await fetch('/health',{cache:'no-store',signal:AbortSignal.timeout(6000)});
+   if(!response.ok)throw Error('Health unavailable');
+   const data=await response.json();
+   showPerformance(data,performance.now()-now);
+  }catch(_){
+   performanceState.textContent='No se pudo actualizar el rendimiento. Revisa que TikReader siga abierto.';
+   for(const value of Object.values(readouts))value.textContent='Sin lectura actual';
+   performanceAdvice.replaceChildren();
+  }finally{performanceInflight=false;}
+ }
+ performanceDetails.addEventListener('toggle',pollPerformance);
+ document.addEventListener('visibilitychange',pollPerformance);
+ setInterval(pollPerformance,5000);
  // Routine counter diagnostics are recorded by the server in data/logs.
 })();
