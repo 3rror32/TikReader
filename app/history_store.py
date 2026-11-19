@@ -102,6 +102,21 @@ class HistoryStore:
                 if len(found)>=100:break
             return found
 
+    def donor_handles_for_live(self, username, live_id, exclude=''):
+        """Verified TikTok handles across prior connections to the same room."""
+        with self.connect() as db:
+            rows = db.execute('''
+                SELECT DISTINCT json_extract(g.payload, '$.public_handle') COLLATE NOCASE
+                FROM events g
+                JOIN sessions s ON s.id = g.session
+                JOIN events room ON room.session = s.id AND room.kind = 'live_identity'
+                WHERE g.kind = 'gift' AND s.id != ? AND lower(s.username) = lower(?)
+                  AND json_extract(room.payload, '$.live_id') = ?
+                  AND json_type(g.payload, '$.public_handle') = 'text'
+                  AND trim(json_extract(g.payload, '$.public_handle')) != ''
+            ''', (exclude, username, str(live_id)))
+            return [row[0] for row in rows]
+
     def mark(self, session, comment_id, answered):
         with self.connect() as db:
             row = db.execute("SELECT payload FROM events WHERE session=? AND kind='comment' AND id=?",

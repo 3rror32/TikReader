@@ -398,12 +398,14 @@ def identify_live_and_recover(username, live_id):
         return 0
     live_id = str(live_id)
     with feed_lock:
+        session = feed_session
         stream_buddies.bind_room(live_id)
     if not archive:
         return 0
     try:
-        previous = archive.gifts_for_live(username, live_id, feed_session)
-        archive.save(feed_session, 'live_identity', {
+        previous = archive.gifts_for_live(username, live_id, session)
+        donor_handles = archive.donor_handles_for_live(username, live_id, session)
+        archive.save(session, 'live_identity', {
             'id': 'live-identity', 'live_id': live_id, 'username': username,
         })
     except (OSError, sqlite3.Error, ValueError, TypeError) as exc:
@@ -411,13 +413,16 @@ def identify_live_and_recover(username, live_id):
         return 0
     restored = []
     with feed_lock:
+        if session != feed_session:
+            return 0
+        for handle in donor_handles:
+            stream_buddies.record_donor(handle)
         for item in reversed(previous):
             key = str(item.get('id') or '')
             if not key or key in recovered_gifts or key in gift_history:
                 continue
             count = max(1, int(item.get('count', 1)))
             recovered_gifts[key] = dict(item, recovered=True)
-            stream_buddies.record_donor(item.get('public_handle'))
             gift_counts[key] = count
             user = str(item.get('user', '')).lstrip('@')
             gifter_totals[user] = gifter_totals.get(user, 0) + count

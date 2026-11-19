@@ -386,7 +386,7 @@ class LiveLifecycleTests(unittest.TestCase):
             self.assertEqual(store.gifts_for_live('creatorname','room-one','current')[0]['id'],'gift-1')
             self.assertEqual(store.gifts_for_live('creatorname','room-two','current'),[])
 
-    def test_live_identity_restores_gifts_only_after_same_room_is_confirmed(self):
+    def test_same_room_reconnect_restores_donors_beyond_the_visible_gift_history(self):
         import tempfile
         from collections import OrderedDict
         from pathlib import Path
@@ -395,7 +395,11 @@ class LiveLifecycleTests(unittest.TestCase):
             store=HistoryStore(Path(directory)/'test.sqlite3')
             store.start('old','creator')
             store.save('old','live_identity',{'id':'live-identity','live_id':'same-room'})
-            store.save('old','gift',{'id':'gift-1','user':'@donor','gift':'Rose','count':2,'diamonds':2})
+            store.save('old','gift',{'id':'first','user':'@earliest','public_handle':'Earliest','count':1})
+            for number in range(1, 100):
+                handle = f'donor{number}'
+                store.save('old','gift',{'id':str(number),'user':'@'+handle,'public_handle':handle,'count':1})
+            store.save('old','gift',{'id':'last','user':'@Nickname','count':2,'diamonds':2})
             store.start('current','creator')
             with patch.object(server,'archive',store), patch.object(server,'feed_session','current'), \
                     patch.object(server,'recovered_gifts',OrderedDict()), \
@@ -407,8 +411,14 @@ class LiveLifecycleTests(unittest.TestCase):
                     patch.object(server,'publish_gift_history'), patch.object(server,'publish_stats'):
                 self.assertEqual(server.identify_live_and_recover('creator','other-room'),0)
                 self.assertEqual(server.state['gift_count'],0)
-                self.assertEqual(server.identify_live_and_recover('creator','same-room'),1)
-                self.assertEqual(server.state['gift_count'],2)
+                self.assertFalse(server.stream_buddies.choose_pokemon('earliest','!pokemon 002'))
+                self.assertEqual(server.identify_live_and_recover('creator','same-room'),100)
+                self.assertEqual(server.state['gift_count'],101)
+                self.assertNotIn('first', server.recovered_gifts)
+                self.assertFalse(server.stream_buddies.choose_pokemon('Nickname','!pokemon 002'))
+                self.assertTrue(server.stream_buddies.choose_pokemon('earliest','!pokemon 002'))
+                members = server.stream_buddies.snapshot()['members']
+                self.assertIn('pokemon-ivysaur', [m['character_id'] for m in members if m['user'] == 'Earliest'])
                 recover.assert_called_once()
 
     def test_connect_uses_event_room_when_client_has_no_room_id(self):

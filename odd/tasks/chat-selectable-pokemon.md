@@ -26,6 +26,10 @@ Stream Buddies currently assigns each participant a random character from a rost
 - RED: Python reported two missing methods and a roster of 16 instead of 154. Node reported a walk-sheet URL for a species that uses a static sprite.
 - GREEN: `python -m unittest discover -s tests -p test_stream_buddies.py` passed all 13 cases with the project venv and `PYTHONPATH=app`. `node tests/test_stream_buddies.cjs` passed all 7 cases. `git diff --check` passed.
 - Verified the complete ID set, PNG structure and 96 × 96 dimensions for all 150 downloaded sprites. A local Flask smoke check exercised the real gift and chat handlers, rejected a nickname collision, changed Ivysaur to Pikachu in the live feed and served all 150 sprite URLs as PNGs.
+- Work-unit commit `18e90ac` contains 156 task files and 249 authored changed lines. Delivery strategy remains `ask-on-risk` below the 400-line slice budget.
+- Independent verification found that reconnecting after more than 100 gifts dropped eligibility for earlier donors. CSP-1 now restores distinct verified handles from all archived gifts in the confirmed room. Display history still loads the 100 most recent distinct gifts. Historical entries containing only a nickname confer no eligibility.
+- The 101-gift reconnect regression first reproduced the earliest donor's rejection, then passed after the correction. It checks another room, a nickname-only gift and the selected species in the overlay feed. Stream Buddies passed 13 Python cases and 7 Node cases. `git diff --check` passed.
+- `python -m unittest discover -s tests -p test_server.py` completed with Windows loopback available. It passed 57 of 59 cases, including the reconnect regression. The two previously reported failures were `test_tiktok_comment_callback_logs_exception_without_event_content` and `test_page_has_only_real_connection_controls`. The sandboxed attempt stalled while asyncio opened its local socket pair and was stopped.
 
 ## Next step
 Functional checks are complete. The Engram mirror and native review remain unavailable in this session.
