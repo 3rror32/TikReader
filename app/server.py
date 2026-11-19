@@ -302,28 +302,47 @@ def finish_session_metrics():
     socketio.emit('session_summary', summary)
 
 
-def observe_participant(user, source="activity", joined=False):
-    """Track users TikTok actually exposes; this is not a complete viewer roster."""
+def _tiktok_public_username(*owners):
+    """Return a public account name without exposing TikTok's internal IDs."""
+    for owner in owners:
+        for field in ("unique_id", "display_id", "username", "user_name"):
+            value = getattr(owner, field, None)
+            if isinstance(value, str) and value.strip():
+                return value.strip()[:100]
+    return ""
+
+
+def observe_participant(user, source="activity", joined=False, event=None):
+    return _observe_participants((user,), source, joined, event)
+
+
+def _observe_participants(users, source, joined=False, event=None):
+    """Publish one recent-activity snapshot for the users named in an event."""
     global participants_revision
-    username = getattr(user, "unique_id", None) or getattr(user, "nickname", None)
-    if not username:
-        return None
-    key = str(username).casefold()
     now = time.time()
+    seen = set()
+    row = None
     with feed_lock:
         _expire_inactive_participants(now)
-        previous = participants.get(key, {})
-        row = {"user": f"@{username}", "avatar_url": avatar_url(user),
-               "display_name": (getattr(user, "nickname", None) or
-                                getattr(user, "display_name", None) or str(username)),
-               "badges": user_badges(user),
-               "last_seen": now, "source": source,
-               "joined_at": previous.get("joined_at")}
-        if joined:
-            row["joined_at"] = now
-            recent_joins.appendleft(dict(row))
-        participants[key] = row
-        participants.move_to_end(key)
+        for user in users:
+            name = getattr(user, 'nickname', None) or getattr(user, 'display_name', None)
+            display_name = name.strip() if isinstance(name, str) else ''
+            username = _tiktok_public_username(user, event) or display_name
+            key = username.casefold()
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            previous = participants.get(key, {})
+            row = {"user": f"@{username}", "avatar_url": avatar_url(user),
+                   "display_name": display_name or username, "badges": user_badges(user),
+                   "last_seen": now, "source": source,
+                   "joined_at": now if joined else previous.get("joined_at")}
+            if joined:
+                recent_joins.appendleft(dict(row))
+            participants[key] = row
+            participants.move_to_end(key)
+        if row is None:
+            return None
         while len(participants) > 300:
             participants.popitem(last=False)
         participants_revision += 1
@@ -351,7 +370,7 @@ def participants_payload(now=None):
         return {"session": feed_session, "revision": participants_revision,
                 "activity_window_seconds": PARTICIPANT_ACTIVITY_WINDOW_SECONDS,
                 "participants": active[:100], "joins": list(recent_joins)[:50],
-                "scope": "Actividad observada durante los últimos 3 minutos por entradas, comentarios y regalos; no representa una lista completa de espectadores."}
+                "scope": "Actividad observada durante los últimos 3 minutos. Solo aparecen participantes identificados en los eventos recibidos."}
 
 
 def gift_records():
@@ -486,6 +505,7 @@ def handle_like_event(event):
             return
         if message_id:
             remember_id(seen_like_ids, message_id)
+        observe_participant(getattr(event, 'user', None), 'like')
         total = getattr(event, "total", 0) or 0
         count = getattr(event, "count", 0) or 0
         baseline = state.get("room_like_baseline")
@@ -610,17 +630,6 @@ def event_emotes(event):
     return result
 
 
-def _tiktok_comment_user_name(event, user):
-    """Return a public account name without exposing TikTok's internal IDs."""
-    for owner, fields in ((user, ("unique_id", "username", "user_name")),
-                          (event, ("unique_id", "username", "user_name"))):
-        for field in fields:
-            value = getattr(owner, field, None)
-            if isinstance(value, str) and value.strip():
-                return value.strip()[:100]
-    return ""
-
-
 def _comment_callback_diagnostic(reason):
     diagnostics["comment_error"] = time.time()
     logger.warning("TikTok comment callback skipped: %s", reason)
@@ -629,10 +638,10 @@ def _comment_callback_diagnostic(reason):
 def handle_comment_event(event, session=None):
     try:
         user = getattr(event, "user", None)
-        username = _tiktok_comment_user_name(event, user)
+        username = _tiktok_public_username(user, event)
         display_name = (getattr(user, "nickname", None) or
                         getattr(user, "display_name", None) or username or "Espectador")
-        observe_participant(user, "comment")
+        observe_participant(user, "comment", event=event)
         common = getattr(event, "common", None)
         message_id = str(getattr(common, "msg_id", "") or uuid4().hex)
         try:
@@ -1155,6 +1164,9 @@ def run_tiktok_live(username: str):
             state["viewer_count"] = max(0, event.total)
             state["viewers_known"] = True
             diagnostics["viewers"] = time.time()
+            contributors = (getattr(contributor, 'user', None) for field in ('ranks', 'seats')
+                            for contributor in (getattr(event, field, None) or ()))
+            _observe_participants(contributors, 'viewer')
             sample_viewers()
             publish_stats()
 

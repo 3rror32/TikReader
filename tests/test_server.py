@@ -194,6 +194,51 @@ class LiveLifecycleTests(unittest.TestCase):
         self.assertEqual(expired['revision'],3)
         self.assertEqual(expired['joins'][0]['user'],'@Carlos')
 
+    def test_viewer_and_like_callbacks_publish_only_named_participants(self):
+        from collections import OrderedDict, deque
+        from TikTokLiveProto.v3.webcast.model.base.user import User
+        from TikTokLiveProto.v3.webcast.model.message import Contributor
+
+        ranked = Contributor(user=User(display_id='ranked', nickname='Profile'))
+        seated = Contributor(user=User(display_id='seated'))
+        events = [
+            server.ConnectEvent(unique_id='test', room_id=0),
+            server.RoomUserSeqEvent(total=20),
+            server.RoomUserSeqEvent(total=21, ranks=[ranked, Contributor()], seats=[ranked, seated]),
+            server.LikeEvent(count=1),
+            server.LikeEvent(count=2, user=User(display_id='liker')),
+        ]
+        with patch.object(FakeClient, 'events', events), \
+                patch.object(server, 'participants', OrderedDict()), \
+                patch.object(server, 'recent_joins', deque()), \
+                patch.object(server, 'participants_revision', 0):
+            calls = self.run_mode('events')
+            updates = [call.args[1] for call in calls if call.args[0] == 'participants_update']
+            self.assertEqual(len(updates), 2)
+            self.assertEqual({row['user'] for row in updates[0]['participants']}, {'@ranked', '@seated'})
+            snapshot = server.feed_snapshot()['participants']
+            self.assertEqual(snapshot, updates[-1])
+            self.assertEqual({row['user']: row['source'] for row in snapshot['participants']},
+                             {'@ranked': 'viewer', '@seated': 'viewer', '@liker': 'like'})
+            self.assertEqual(snapshot['joins'], [])
+            self.assertEqual(server.state['viewer_count'], 21)
+
+    def test_comment_participants_use_public_names_and_ignore_internal_ids(self):
+        from collections import OrderedDict
+        from types import SimpleNamespace as S
+
+        events = [S(user=S(username='first', nickname='First Viewer')),
+                  S(user_name='second'), S(user=S(display_name='Viewer Name')),
+                  S(user=S(id=123, sec_uid='private'))]
+        with patch.object(server, 'participants', OrderedDict()), \
+                patch.object(server.socketio, 'emit'), patch.object(server, 'publish_comment_payload'):
+            for event in events:
+                event.comment = 'Hello'
+                server.handle_comment_event(event)
+            rows = server.participants_payload()['participants']
+            self.assertEqual({row['user']: row['display_name'] for row in rows},
+                             {'@first': 'First Viewer', '@second': 'second', '@Viewer Name': 'Viewer Name'})
+
     def test_definitive_session_end_emits_empty_participant_snapshot(self):
         from collections import OrderedDict, deque
         from contextlib import ExitStack
