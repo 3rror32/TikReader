@@ -10,6 +10,7 @@ class FakeClient:
     mode = "comments"
     instance = None
     like_events = []
+    events = ()
 
     def __init__(self, **kwargs):
         self.handlers = {}
@@ -29,6 +30,10 @@ class FakeClient:
                 raise RuntimeError("WebSocket handshake failed")
             if self.mode == "timeout":
                 await asyncio.sleep(10)
+                return
+            if self.mode == "events":
+                for event in self.events:
+                    await self.handlers[type(event)](event)
                 return
             await self.handlers[server.ConnectEvent](None)
             if self.mode == "likes":
@@ -360,6 +365,19 @@ class LiveLifecycleTests(unittest.TestCase):
                 self.assertEqual(server.identify_live_and_recover('creator','same-room'),1)
                 self.assertEqual(server.state['gift_count'],2)
                 recover.assert_called_once()
+
+    def test_connect_uses_event_room_when_client_has_no_room_id(self):
+        from unittest.mock import PropertyMock
+
+        event = server.ConnectEvent(unique_id='test', room_id=123)
+        for room_property, expected in ((PropertyMock(return_value=None), 123),
+                                        (PropertyMock(side_effect=RuntimeError), 123),
+                                        (PropertyMock(return_value=456), 456)):
+            with self.subTest(expected=expected), patch.object(FakeClient, 'events', [event]), \
+                    patch.object(FakeClient, 'room_id', room_property, create=True), \
+                    patch.object(server, 'identify_live_and_recover') as recover:
+                self.run_mode('events')
+                recover.assert_called_once_with('test', expected)
 
     def test_highlight_and_answered_state(self):
         server.comment_history.clear()

@@ -1133,6 +1133,8 @@ def run_tiktok_live(username: str):
                 live_id = getattr(client, 'room_id', None)
             except (AttributeError, RuntimeError, ValueError):
                 live_id = None
+            if not live_id:
+                live_id = getattr(event, 'room_id', None)
             if live_id:
                 identify_live_and_recover(username, live_id)
             if hasattr(client.web, "fetch_room_info") and room_stats_task is None:
