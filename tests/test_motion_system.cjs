@@ -15,8 +15,8 @@ test('the motion layer is loaded after authored themes', () => {
 });
 
 test('motion supports reduced mode without animating busy telemetry', () => {
-  assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /data-motion-level="reduced"/);
+  assert.doesNotMatch(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.doesNotMatch(css, /animation: tr-(?:app|view|comment|metric|live|tally)/);
 });
 
@@ -34,15 +34,15 @@ function motionHarness({ reduce = false } = {}) {
     }
     getAnimations() { return this.animations; }
     addEventListener() {}
-    closest() { return this; }
+    closest(selector) { return selector === '.mic-caption-preview' ? null : this; }
     querySelectorAll() { return []; }
     matches(value) { return value === '.comment-card'; }
   }
   class Details extends Node { constructor() { super(); this.open = true; } }
   const body = new Node(), root = new Node(), feed = new Node(), metric = new Node();
   const view = new Node(), dot = new Node(), details = new Details();
-  const observers = [], frames = [], events = {}, mediaEvents = {}, externalAnimations = [];
-  const media = { matches: reduce, addEventListener: (name, fn) => { mediaEvents[name] = fn; } };
+  const observers = [], frames = [], events = {}, externalAnimations = [];
+  const media = { matches: reduce, addEventListener() {} };
   const document = {
     body, documentElement: root,
     getElementById: id => id === 'comment-feed' ? feed : null,
@@ -64,7 +64,7 @@ function motionHarness({ reduce = false } = {}) {
   const flush = () => { while (frames.length) frames.shift()(); };
   const mutate = target => observers.filter(o => o.target === target).forEach(o => o.fn([{target, addedNodes:[new Node()]}]));
   return { body, root, feed, metric, view, dot, details, observers, events, flush, mutate, externalAnimations,
-    preference(value) { media.matches = value; mediaEvents.change?.({matches:value}); },
+    osPreference(value) { media.matches = value; },
     animation(node) {
       const animation = { effect: {target:node}, cancelled:false, cancel() { this.cancelled = true; } };
       node.animations.push(animation);
@@ -88,13 +88,15 @@ test('busy chat, metrics and navigation do not replay surface animations', () =>
   assert.equal(h.metric.classes.size, 0);
 });
 
-test('reduced preference changes invalidate queued disclosure effects and cancel active motion', () => {
+test('explicit reduced selection invalidates queued disclosure effects and cancels active motion', () => {
   const h = motionHarness();
   h.flush();
   h.events.toggle({target:h.details});
   const animation = h.animation(h.details);
-  h.preference(true);
-  h.preference(false);
+  h.root.dataset.motionLevel = 'reduced';
+  h.mutate(h.root);
+  h.root.dataset.motionLevel = 'subtle';
+  h.mutate(h.root);
   h.flush();
   assert.equal(h.details.classes.has('motion-details-open'), false, 'stale frames do not restart motion');
   assert.equal(animation.cancelled, true);
@@ -103,18 +105,26 @@ test('reduced preference changes invalidate queued disclosure effects and cancel
   assert.equal(h.details.classes.has('motion-details-open'), true, 'fresh deliberate disclosure works again');
 });
 
-test('OS, saved reduced mode and menu preference stop disclosure motion', () => {
+test('Windows reduced preference leaves selected interface motion enabled', () => {
   const h = motionHarness({reduce:true});
   h.events.toggle({target:h.details});
   h.flush();
-  assert.equal(h.details.classes.has('motion-details-open'), false);
-  h.preference(false);
-  h.events.toggle({target:h.details});
-  h.flush();
+  assert.equal(h.details.classes.has('motion-details-open'), true);
+  const animation = h.animation(h.details);
+  h.osPreference(false);
+  h.osPreference(true);
+  assert.equal(animation.cancelled, false);
+});
+
+test('explicit saved reduced mode and menu preference stop disclosure motion', () => {
+  const h = motionHarness({reduce:true});
   h.root.dataset.motionLevel = 'reduced';
   h.mutate(h.root);
   assert.equal(h.details.classes.has('motion-details-open'), false);
   delete h.root.dataset.motionLevel;
+  h.events.toggle({target:h.details});
+  h.flush();
+  assert.equal(h.details.classes.has('motion-details-open'), true, 'Windows preference alone does not disable motion');
   h.events.toggle({target:h.details});
   h.body.classList.add('menu-motion-reduced');
   h.mutate(h.body);
@@ -129,7 +139,7 @@ test('live tally stays steady even when presence creates a new Web Animation', (
   h.mutate(h.body);
   assert.equal(animation.cancelled, true);
   const next = h.animation(h.dot);
-  h.preference(true);
+  h.mutate(h.body);
   assert.equal(next.cancelled, true);
 });
 
@@ -137,7 +147,7 @@ test('motion safety does not cancel independent animations outside console chrom
   const h = motionHarness();
   const animation = {effect:{target:{closest:() => null}}, cancel() { this.cancelled = true; }};
   h.externalAnimations.push(animation);
-  h.preference(true);
+  h.osPreference(true);
   assert.equal(animation.cancelled, undefined);
 });
 
