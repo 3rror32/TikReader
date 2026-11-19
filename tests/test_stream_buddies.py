@@ -1,8 +1,13 @@
 from pathlib import Path
+from io import BytesIO
 import json
+import os
 import statistics
+import tempfile
 import threading
 import unittest
+import zipfile
+from unittest.mock import patch
 from types import SimpleNamespace
 from flask import Flask
 from PIL import Image
@@ -11,6 +16,8 @@ from stream_buddies import StreamBuddies
 
 class BuddiesTests(unittest.TestCase):
     def setUp(self):
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.dict(os.environ, TIKREADER_DATA_DIR=directory))
         self.app = Flask(__name__, template_folder=str(Path(__file__).resolve().parent.parent / 'web' / 'templates'))
         self.saved = {}
         self.r = SimpleNamespace(feed_lock=threading.RLock(), feed_session='one',
@@ -22,6 +29,54 @@ class BuddiesTests(unittest.TestCase):
             production=SimpleNamespace(settings=dict(emergency=False,scene='talk'), sanitize=lambda d:d))
         self.buddies = StreamBuddies(self.app, self.r)
         self.client = self.app.test_client()
+
+    def test_pack_lifecycle_and_pokemon_override(self):
+        sprite = dict(id='owl', name='Night owl', frame_width=8, frame_height=12,
+                      frames=3, directions=['left', 'down', 'up', 'right'])
+        manifest = dict(version=1, id='woods', name='Woodland', characters=[sprite])
+        png = BytesIO()
+        Image.new('RGBA', (24, 48)).save(png, 'PNG')
+
+        def upload(files, meta=manifest):
+            payload = BytesIO()
+            with zipfile.ZipFile(payload, 'w') as archive:
+                archive.writestr('manifest.json', json.dumps(meta))
+                for name, data in files:
+                    archive.writestr(name, data)
+            return self.client.post('/stream-buddies/packs', data=payload.getvalue(), content_type='application/zip')
+
+        sheets = [('owl.png', png.getvalue())]
+        link = zipfile.ZipInfo('owl.png')
+        link.external_attr = 0o120777 << 16
+        for invalid in [dict(manifest, version=True), dict(manifest, characters=[sprite, sprite]),
+                        dict(manifest, characters=[dict(sprite, frames=2)]),
+                        dict(manifest, characters=[dict(sprite, frames=129)]),
+                        dict(manifest, characters=[dict(sprite, directions=['up'] * 4)])]:
+            self.assertEqual(upload(sheets, invalid).status_code, 400)
+        self.assertEqual(upload(sheets + [('notes.txt', b'notes')]).status_code, 400)
+        self.assertEqual(upload([(link, png.getvalue())]).status_code, 400)
+        self.assertEqual(upload([('owl.png', b'')]).status_code, 400)
+        self.assertEqual(upload(sheets).status_code, 201)
+        self.assertEqual(upload(sheets).status_code, 409)
+        listed = self.client.get('/stream-buddies/packs').get_json()['packs']
+        self.assertEqual(listed, [dict(id='woods', name='Woodland', theme='pack:woods', count=1)])
+        catalog = self.client.get('/stream-buddies').get_json()
+        character = next(c for c in catalog['characters'] if c['theme'] == 'pack:woods')
+        self.assertEqual(character['sheet']['directions'], sprite['directions'])
+        image = self.client.get(character['sheet']['url'])
+        self.assertEqual(image.mimetype, 'image/png')
+        self.assertEqual(Image.open(BytesIO(image.data)).size, (24, 48))
+        self.client.post('/stream-buddies', json=dict(theme=character['theme'], speed=12))
+        restarted = StreamBuddies(Flask('restart'), self.r)
+        restarted.restore()
+        self.assertEqual(restarted.snapshot()['members'][0]['character_id'], character['id'])
+        self.buddies.record_donor('Alex')
+        self.assertTrue(self.buddies.choose_pokemon('Alex', '!pokemon 25'))
+        self.assertEqual(self.buddies.snapshot()['members'][0]['character_id'], 'pokemon-pikachu')
+        self.assertEqual(self.client.delete('/stream-buddies/packs/woods').status_code, 200)
+        self.assertEqual(self.buddies.settings['theme'], 'fantasia')
+        self.assertEqual(self.saved['stream_buddies']['speed'], 12)
+        self.assertEqual(self.client.get(character['sheet']['url']).status_code, 404)
 
     def test_ranks_coin_value_and_matches_latest_session_comment(self):
         d = self.client.get('/broadcast/stream-buddies').get_json()

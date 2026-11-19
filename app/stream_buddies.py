@@ -1,11 +1,19 @@
 """Stream buddies: session donors, private previews and persisted appearance."""
 import hashlib
+import io
+import json
 import logging
 import math
 import random
 import re
 import sqlite3
-from flask import jsonify, render_template, request
+import stat
+import struct
+import zipfile
+import zlib
+from contextlib import closing
+from flask import Response, jsonify, render_template, request
+from app_paths import data_dir
 
 COLLECTIONS = dict(fantasia='Dragones', dinosaurios='Dinosaurios', cyborgs='Robots',
                    mascotas='Mascotas', goblins='Goblins', elfos='Elfos',
@@ -66,6 +74,125 @@ RANGES = dict(font_size=(10, 64), line_spacing=(80, 200), letter_spacing=(0, 10)
               speech_duration=(1, 20), speed=(0, 150))
 FONTS = ['Verdana', 'Arial', 'Georgia', 'Trebuchet MS', 'Courier New', 'system-ui']
 
+PACK_LIMIT = 8 * 1024 * 1024
+DIRECTIONS = {'up', 'down', 'left', 'right'}
+
+
+def require_pack(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    require_pack(len(fields) == len(pairs), 'Campo JSON repetido')
+    return fields
+
+
+def clean_sheet(raw, width, height):
+    """Accept non-interlaced RGBA8 PNGs. Retain only verified pixel chunks."""
+    signature = b'\x89PNG\r\n\x1a\n'
+    require_pack(raw.startswith(signature), 'Se requiere PNG RGBA')
+    offset = len(signature)
+    result = bytearray(signature)
+    pixels = bytearray()
+    ended = False
+    header = struct.pack('>IIBBBBB', width, height, 8, 6, 0, 0, 0)
+    while offset + 12 <= len(raw):
+        length, kind = struct.unpack_from('>I4s', raw, offset)
+        end = offset + length + 12
+        require_pack(end <= len(raw), 'PNG incompleto')
+        data = memoryview(raw)[offset + 8:end - 4]
+        crc, = struct.unpack_from('>I', raw, end - 4)
+        require_pack(zlib.crc32(data, zlib.crc32(kind)) == crc, 'PNG dañado')
+        if offset == 8 or kind == b'IHDR':
+            require_pack(offset == 8 and kind == b'IHDR' and data == header,
+                         'Dimensiones o formato PNG incorrectos')
+        elif kind == b'IDAT':
+            pixels.extend(data)
+        elif kind == b'IEND':
+            require_pack(length == 0 and end == len(raw), 'Final PNG inválido')
+            ended = True
+        else:
+            require_pack(kind[:1].islower() and kind not in (b'acTL', b'fcTL', b'fdAT'),
+                         'El PNG debe ser una hoja estática RGBA')
+            offset = end
+            continue
+        result.extend(memoryview(raw)[offset:end])
+        offset = end
+    require_pack(ended, 'PNG incompleto')
+    stride = width * 4 + 1
+    decoder = zlib.decompressobj()
+    scanlines = decoder.decompress(pixels, stride * height + 1)
+    require_pack(decoder.eof and not decoder.unused_data and len(scanlines) == stride * height
+                 and max(scanlines[::stride]) <= 4, 'Píxeles PNG inválidos')
+    return bytes(result)
+
+
+def read_pack(payload):
+    # Bound the central directory before ZipFile constructs an object for each entry.
+    require_pack(len(payload) >= 22 and payload[-22:-18] == b'PK\x05\x06', 'ZIP inválido')
+    require_pack(payload[-42:-38] != b'PK\x06\x07', 'ZIP64 no admitido')
+    disk, start_disk, entries_disk, entries, central_size, central_at, comment = struct.unpack_from(
+        '<4H2IH', payload, len(payload) - 18)
+    require_pack(disk == start_disk == comment == 0 and entries_disk == entries
+                 and 2 <= entries <= 33 and central_size <= 16384
+                 and central_at + central_size == len(payload) - 22, 'Directorio ZIP inválido')
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        files = archive.infolist()
+        names = {f.filename for f in files}
+        require_pack(len(files) == len(names) == entries and 'manifest.json' in names
+                     and sum(f.file_size for f in files) <= PACK_LIMIT, 'Archivos ZIP inválidos')
+        for f in files:
+            require_pack(f.orig_filename == f.filename and
+                         re.fullmatch(r'manifest\.json|[a-z][a-z0-9-]{0,39}\.png', f.filename)
+                         and stat.S_IFMT(f.external_attr >> 16) in (0, stat.S_IFREG)
+                         and not (f.flag_bits & 1 or f.external_attr & 0x410)
+                         and f.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED),
+                         'Entrada ZIP no admitida')
+        require_pack(archive.getinfo('manifest.json').file_size <= 32768, 'Manifiesto demasiado grande')
+        def read_entry(name):
+            with archive.open(name) as stream:
+                return stream.read(archive.getinfo(name).file_size + 1)
+
+        meta = json.loads(read_entry('manifest.json').decode('utf-8'), object_pairs_hook=unique_fields)
+        require_pack(isinstance(meta, dict) and set(meta) == {'version', 'id', 'name', 'characters'}
+                     and type(meta['version']) is int and meta['version'] == 1, 'Versión o manifiesto inválido')
+
+        def identity(entry):
+            require_pack(isinstance(entry.get('id'), str) and re.fullmatch(r'[a-z][a-z0-9-]{0,39}', entry['id'])
+                         and isinstance(entry.get('name'), str) and entry['name'].strip() and len(entry['name']) <= 80
+                         and entry['name'].isprintable(), 'ID o nombre inválido')
+
+        identity(meta)
+        characters = meta['characters']
+        require_pack(isinstance(characters, list) and len(characters) == entries - 1, 'Lista de personajes inválida')
+        sheets = {}
+        catalog = []
+        total_pixels = 0
+        for c in characters:
+            require_pack(isinstance(c, dict) and set(c) == {'id', 'name', 'frame_width', 'frame_height',
+                         'frames', 'directions'}, 'Metadatos de personaje inválidos')
+            identity(c)
+            key = c['id']
+            require_pack(key not in sheets and key + '.png' in names, 'Hoja ausente o ID repetido')
+            rows = c['directions']
+            require_pack(isinstance(rows, list) and len(rows) == 4 and all(isinstance(d, str) for d in rows)
+                         and set(rows) == DIRECTIONS, 'Se requieren cuatro direcciones distintas')
+            require_pack(all(type(c[k]) is int and 1 <= c[k] <= limit for k, limit in
+                             [('frames', 128), ('frame_width', 512), ('frame_height', 512)]), 'Cuadrícula inválida')
+            width, height = c['frame_width'] * c['frames'], c['frame_height'] * 4
+            total_pixels += width * height
+            require_pack(width <= 8192 and width * height <= 2**20 and total_pixels <= 2**22,
+                         'Demasiados píxeles')
+            sheets[key] = clean_sheet(read_entry(key + '.png'), width, height)
+            theme = 'pack:' + meta['id']
+            sheet = {k: c[k] for k in ('frames', 'frame_width', 'frame_height', 'directions')}
+            digest = hashlib.sha256(sheets[key]).hexdigest()[:16]
+            sheet['url'] = f"/broadcast/stream-buddies/packs/{meta['id']}/{key}.png?v={digest}"
+            catalog.append(dict(id=f'{theme}:{key}', theme=theme, name=c['name'], sheet=sheet))
+        return meta['id'], meta['name'], catalog, sheets
+
 
 class StreamBuddies:
     def __init__(self, app, runtime):
@@ -77,7 +204,45 @@ class StreamBuddies:
         self.donors = {}
         self.choices = {}
         self.room = None
+        self.pack_db = data_dir() / 'stream-buddy-packs.sqlite3'
+        self.packs = {}
+        if self.pack_db.is_file():
+            with closing(sqlite3.connect(self.pack_db)) as db:
+                if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='packs'").fetchone():
+                    for key, name, catalog in db.execute('SELECT id, name, catalog FROM packs'):
+                        self.packs[key] = (name, json.loads(catalog))
         self.register(app)
+
+    def catalog(self):
+        return CATALOG + [c for _, chars in self.packs.values() for c in chars]
+
+    def pack_list(self):
+        return [dict(id=key, name=name, theme='pack:' + key, count=len(chars))
+                for key, (name, chars) in sorted(self.packs.items())]
+
+    def install_pack(self, key, name, chars, sheets):
+        self.pack_db.parent.mkdir(parents=True, exist_ok=True)
+        with closing(sqlite3.connect(self.pack_db)) as db, db:
+            db.execute('CREATE TABLE IF NOT EXISTS packs(id TEXT PRIMARY KEY, name TEXT, catalog TEXT)')
+            db.execute('CREATE TABLE IF NOT EXISTS sheets(pack TEXT, id TEXT, png BLOB, PRIMARY KEY(pack,id))')
+            db.execute('INSERT INTO packs VALUES (?,?,?)', (key, name, json.dumps(chars)))
+            db.executemany('INSERT INTO sheets VALUES (?,?,?)', ((key, k, png) for k, png in sheets.items()))
+        self.packs[key] = (name, chars)
+        self.bags.pop('todos', None)
+
+    def remove_pack(self, key):
+        theme = 'pack:' + key
+        with closing(sqlite3.connect(self.pack_db)) as db, db:
+            db.execute('DELETE FROM sheets WHERE pack=?', (key,))
+            db.execute('DELETE FROM packs WHERE id=?', (key,))
+        del self.packs[key]
+        self.assignments = {k: v for k, v in self.assignments.items() if not v.startswith(theme + ':')}
+        self.bags.pop(theme, None)
+        self.bags.pop('todos', None)
+        if self.settings['theme'] == theme:
+            self.settings = dict(self.settings, theme=DEFAULTS['theme'])
+            if self.r.archive:
+                self.r.archive.set_setting('stream_buddies', self.settings)
 
     def _sync_session(self, session):
         if self.assignment_session != session:
@@ -146,7 +311,7 @@ class StreamBuddies:
         if key not in self.assignments:
             bag = self.bags.setdefault(theme, [])
             if not bag:
-                bag.extend(c['id'] for c in CATALOG if theme == 'todos' or c['theme'] == theme)
+                bag.extend(c['id'] for c in self.catalog() if theme == 'todos' or c['theme'] == theme)
                 random.SystemRandom().shuffle(bag)
             self.assignments[key] = bag.pop()
         return self.assignments[key]
@@ -166,7 +331,7 @@ class StreamBuddies:
                 raise ValueError('Valor inválido: ' + k)
         if out['max_size'] < out['base_size']:
             raise ValueError('El tamaño máximo debe ser mayor o igual al tamaño base')
-        if out['font'] not in FONTS or out['theme'] not in ['todos'] + [c[1] for c in CHARACTERS]:
+        if out['font'] not in FONTS or out['theme'] not in ['todos', *COLLECTIONS, *('pack:' + k for k in self.packs)]:
             raise ValueError('Fuente o tema inválido')
         return out
 
@@ -175,6 +340,8 @@ class StreamBuddies:
             saved = dict(self.r.archive.settings().get('stream_buddies', {})) if self.r.archive else {}
             if saved.get('canvas_format') == 'auto':
                 saved['canvas_format'] = 'horizontal'
+            if str(saved.get('theme', '')).startswith('pack:') and saved['theme'][5:] not in self.packs:
+                saved['theme'] = DEFAULTS['theme']
             if saved and 'coins_to_max' not in saved:
                 # Migrate the oversized static-sprite defaults to the mobile collections.
                 saved.update(base_size=56, max_size=112, font_size=14, coins_to_max=1000)
@@ -220,7 +387,10 @@ class StreamBuddies:
                                         comment_id=str(comment.get('id', '')) if settings['bubbles'] else ''))
                     if len(members) >= settings['max_friends']:
                         break
-            return self.r.production.sanitize(dict(settings=settings, session=session, muted=muted, members=members))
+            custom = {m['character_id'] for m in members if m['character_id'].startswith('pack:')}
+            sheets = [c for _, chars in self.packs.values() for c in chars if c['id'] in custom]
+            return self.r.production.sanitize(dict(settings=settings, session=session, muted=muted, members=members,
+                                                   pack_characters=sheets))
 
     def register(self, app):
         @app.route('/stream-buddies', methods=['GET', 'POST'])
@@ -234,7 +404,46 @@ class StreamBuddies:
                         self.settings = updated
                 except ValueError as exc:
                     return jsonify(error=str(exc)), 400
-            return jsonify(settings=self.settings, characters=CATALOG)
+            with self.r.feed_lock:
+                return jsonify(settings=self.settings, characters=self.catalog(), packs=self.pack_list())
+
+        @app.route('/stream-buddies/packs', methods=['GET', 'POST'])
+        def stream_buddies_packs():
+            if request.method == 'POST':
+                if request.mimetype != 'application/zip':
+                    return jsonify(error='Envía un archivo ZIP'), 415
+                request.max_content_length = PACK_LIMIT
+                try:
+                    pack = read_pack(request.get_data(cache=False))
+                    with self.r.feed_lock:
+                        self.install_pack(*pack)
+                except sqlite3.IntegrityError:
+                    return jsonify(error='Ya existe una colección con ese ID'), 409
+                except ValueError as exc:
+                    return jsonify(error=str(exc)), 400
+                except (zipfile.BadZipFile, zlib.error, RecursionError, NotImplementedError, EOFError):
+                    return jsonify(error='ZIP o PNG inválido'), 400
+            with self.r.feed_lock:
+                return jsonify(packs=self.pack_list()), 201 if request.method == 'POST' else 200
+
+        @app.delete('/stream-buddies/packs/<key>')
+        def remove_buddy_pack(key):
+            with self.r.feed_lock:
+                if key not in self.packs:
+                    return jsonify(error='Colección desconocida'), 404
+                self.remove_pack(key)
+                return jsonify(packs=self.pack_list(), settings=self.settings)
+
+        @app.get('/broadcast/stream-buddies/packs/<key>/<sprite>.png')
+        def buddy_pack_sheet(key, sprite):
+            with self.r.feed_lock:
+                if key not in self.packs:
+                    return '', 404
+                with closing(sqlite3.connect(self.pack_db)) as db:
+                    row = db.execute('SELECT png FROM sheets WHERE pack=? AND id=?', (key, sprite)).fetchone()
+            if not row:
+                return '', 404
+            return Response(row[0], mimetype='image/png', headers={'X-Content-Type-Options': 'nosniff'})
 
         @app.route('/broadcast/stream-buddies')
         def stream_buddies_feed():
@@ -242,5 +451,5 @@ class StreamBuddies:
 
         @app.route('/widget/stream-buddies')
         def stream_buddies_widget():
-            return render_template('stream_buddies.html', settings=self.settings,
-                                   characters=CATALOG)
+            with self.r.feed_lock:
+                return render_template('stream_buddies.html', settings=self.settings, characters=self.catalog())
