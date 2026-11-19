@@ -59,13 +59,49 @@ class BuddiesTests(unittest.TestCase):
         ]
         response = self.client.get('/stream-buddies').get_json()
         pokemon = [character for character in response['characters'] if character['theme'] == 'pokemon']
-        self.assertEqual([character['id'] for character in pokemon], expected)
+        ids = {character['id'] for character in pokemon}
+        self.assertTrue(set(expected) <= ids)
+        self.assertEqual(len(ids), 154)
+        self.assertEqual(next(c['static_sprite'] for c in pokemon if c['name'] == 'Ivysaur'),
+                         '/static/stream-buddies/pokemon-150/2.png')
         self.assertEqual(self.client.post('/stream-buddies', json={'theme': 'pokemon'}).status_code, 200)
         first = {member['user']: member['character_id'] for member in self.buddies.snapshot()['members']}
         second = {member['user']: member['character_id'] for member in self.buddies.snapshot()['members']}
-        self.assertTrue(all(character in expected for character in first.values()))
+        self.assertTrue(all(character in ids for character in first.values()))
         self.assertEqual(first, second)
         self.assertEqual(len(set(first.values())), len(first))
+
+    def test_gift_unlocks_choice_even_without_known_diamond_value(self):
+        self.assertFalse(self.buddies.choose_pokemon('Nova', '!pokemon 002'))
+        self.buddies.record_donor('Nova')
+        for value, expected in [('002', 'ivysaur'), ('nIdOrAn♀', 'nidoran-f'),
+                                ('Mr. Mime', 'mr-mime'), ('Farfetch’d', 'farfetchd'), ('150', 'mewtwo')]:
+            self.assertTrue(self.buddies.choose_pokemon('@NOVA', '!pokemon ' + value))
+            members = self.buddies.snapshot()['members']
+            selected = next(member for member in members if member['user'] == 'Nova')
+            self.assertEqual(selected['character_id'], 'pokemon-' + expected)
+            self.assertEqual(selected['coins'], 0)
+        for command in ('!pokemon 000', '!pokemon 151', 'hola !pokemon 1', '!pokemon Mudkip'):
+            self.assertFalse(self.buddies.choose_pokemon('Nova', command))
+        self.assertEqual(next(m for m in self.buddies.snapshot()['members'] if m['user'] == 'Nova')['character_id'],
+                         'pokemon-mewtwo')
+        self.buddies.record_donor(None)
+        self.assertFalse(self.buddies.choose_pokemon('', '!pokemon 001'))
+        self.assertFalse(self.buddies.choose_pokemon('Usuario', '!pokemon 001'))
+        self.r.feed_session = 'two'
+        self.assertFalse(self.buddies.choose_pokemon('Nova', '!pokemon 001'))
+        self.assertFalse(any(member['user'] == 'Nova' for member in self.buddies.snapshot()['members']))
+
+    def test_reconnect_restores_only_the_same_room_choice(self):
+        self.buddies.bind_room('room-one')
+        self.buddies.record_donor('Alex')
+        self.buddies.choose_pokemon('alex', '!pokemon 25')
+        for room, expected in [('room-one', True), ('room-two', False)]:
+            self.r.feed_session += '-new'
+            self.buddies.bind_room(room)
+            self.buddies.record_donor('Alex')
+            top = self.buddies.snapshot()['members'][0]
+            self.assertEqual(top['character_id'] == 'pokemon-pikachu', expected)
 
     def test_pokemon_walk_and_idle_bounds_follow_ground_line(self):
         root = Path(__file__).resolve().parent.parent / 'assets' / 'sprites' / 'walk-v3'

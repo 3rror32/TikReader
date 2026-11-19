@@ -394,9 +394,13 @@ def publish_gift_history():
 def identify_live_and_recover(username, live_id):
     """Restore only gifts captured for the exact same TikTok room."""
     global gift_revision
-    if not archive or not str(live_id or '').strip():
+    if not str(live_id or '').strip():
         return 0
     live_id = str(live_id)
+    with feed_lock:
+        stream_buddies.bind_room(live_id)
+    if not archive:
+        return 0
     try:
         previous = archive.gifts_for_live(username, live_id, feed_session)
         archive.save(feed_session, 'live_identity', {
@@ -413,6 +417,7 @@ def identify_live_and_recover(username, live_id):
                 continue
             count = max(1, int(item.get('count', 1)))
             recovered_gifts[key] = dict(item, recovered=True)
+            stream_buddies.record_donor(item.get('public_handle'))
             gift_counts[key] = count
             user = str(item.get('user', '')).lstrip('@')
             gifter_totals[user] = gifter_totals.get(user, 0) + count
@@ -714,6 +719,9 @@ def publish_comment_payload(payload):
         feed_cursor += 1
         payload["sequence"] = feed_cursor
         comment_history.append(payload)
+        handle = payload["user"].lstrip('@')
+        if payload['platform'] == 'tiktok' and payload.get('identity') == f'tiktok:{handle.casefold()}':
+            stream_buddies.choose_pokemon(handle, payload['comment'])
         state["comment_count"] += 1
         diagnostics["comment"] = time.time()
     if archive:
@@ -923,7 +931,8 @@ def handle_gift_event(event, update_catalog=True):
     simulator = globals().get("simulation")
     simulated = bool(simulator is not None and
                      getattr(event, "_simulation_event_token", None) is simulator._gift_event_token)
-    username = getattr(user, "unique_id", None) or getattr(user, "nickname", None) or "Usuario"
+    public_handle = _tiktok_public_username(user, event)
+    username = public_handle or getattr(user, "nickname", None) or "Usuario"
     observe_participant(user, "gift")
     gift_id = getattr(event, "gift_id", 0) or getattr(gift, "id", 0)
     if update_catalog:
@@ -946,7 +955,8 @@ def handle_gift_event(event, update_catalog=True):
         if diamonds is not None:
             gifter_diamonds[username] = gifter_diamonds.get(username, 0) + (count - previous) * diamonds
         diagnostics["gift"] = time.time()
-        record = {"id": key, "user": f"@{username}", "avatar_url": avatar_url(user),
+        stream_buddies.record_donor(public_handle)
+        record = {"id": key, "user": f"@{username}", "public_handle": public_handle, "avatar_url": avatar_url(user),
                   "gift": getattr(gift, "name", None) or f"Regalo #{gift_id}",
                   "gift_id": str(gift_id),
                   "image_url": image_url(getattr(gift, "image", None)),

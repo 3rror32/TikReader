@@ -1,13 +1,13 @@
 process.chdir(require('node:path').resolve(__dirname, '..'));
 const fs=require('node:fs'),vm=require('node:vm'),test=require('node:test'),assert=require('node:assert/strict');
 function setup(options={}){
- let now=0,frame,message;const nodes=[];
+ let now=0,frame,message,poll;const nodes=[];
  function node(){const n={style:{},dataset:{},children:[],hidden:false,offsetWidth:200,append(...xs){this.children.push(...xs)},remove(){this.removed=true},getAttribute(k){return this[k]}};nodes.push(n);return n;}
  const stage=node();stage.clientWidth=640;stage.clientHeight=360;
  const settings={theme:'todos',font:'Verdana',font_size:20,line_spacing:120,letter_spacing:0,max_friends:3,base_size:100,max_size:250,bubbles:true,speech_duration:4,speed:150,show_names:true};
  const config={textContent:JSON.stringify({settings,characters:options.characters||[{id:'cat',theme:'mascotas'}]})};const parent={};
- vm.runInNewContext(fs.readFileSync('web/static/stream_buddies.js','utf8'),{BUDDY_WALK_METADATA:options.metadata,document:{getElementById:id=>id==='buddies'?stage:config,createElement:node},location:{search:'?preview=1',origin:'http://local'},URLSearchParams,performance:{now:()=>now},requestAnimationFrame:fn=>frame=fn,setInterval(){},addEventListener:(type,fn)=>message=fn,parent});
- return {nodes,stage,step(t){now=t;frame(t)},preview(s){message({origin:'http://local',source:parent,data:{type:'buddies-preview',settings:s}})}};
+ vm.runInNewContext(fs.readFileSync('web/static/stream_buddies.js','utf8'),{BUDDY_WALK_METADATA:options.metadata,document:{getElementById:id=>id==='buddies'?stage:config,createElement:node},location:{search:options.feed?'':'?preview=1',origin:'http://local'},URLSearchParams,AbortSignal,fetch:async()=>({ok:true,json:async()=>options.feed}),performance:{now:()=>now},requestAnimationFrame:fn=>frame=fn,setInterval(fn){poll=fn},addEventListener:(type,fn)=>message=fn,parent});
+ return {nodes,stage,poll:()=>poll(),step(t){now=t;frame(t)},preview(s){message({origin:'http://local',source:parent,data:{type:'buddies-preview',settings:s}})}};
 }
 test('sprites travel horizontally, reverse at edges and speech expires',()=>{
  const s=setup(),actors=s.nodes.filter(n=>n.className==='buddy');assert.equal(actors.length,3);
@@ -16,6 +16,33 @@ test('sprites travel horizontally, reverse at edges and speech expires',()=>{
  assert.notDeepEqual(actors.map(n=>n.style.transform),initial);
  for(const a of actors){const x=Number(a.style.transform.match(/translate(?:3d|X)\(([-.\d]+)px/)[1]);assert.ok(x>=0&&x<=640-parseFloat(a.style.width));}
  assert.ok(s.nodes.filter(n=>n.className==='buddy-speech').every(n=>n.hidden));
+});
+
+test('a static Pokemon uses the same complete local image at every speed',()=>{
+ const sprite='/static/stream-buddies/pokemon-150/2.png';
+ const s=setup({characters:[{id:'pokemon-ivysaur',theme:'pokemon',static_sprite:sprite}]});
+ const art=s.nodes.find(n=>n.className==='buddy-art'),img=art.children[0];
+ for(const speed of [40,0]){
+  s.preview({speed});
+  for(let t=16;t<250;t+=16)s.step(t);
+  assert.equal(img.src,sprite);assert.equal(img.style.width,'100%');assert.equal(art.dataset.frame,'0');
+ }
+});
+
+test('live selection overrides the theme and updates the existing actor in both layouts',async()=>{
+ const feed={session:'room',settings:{theme:'mascotas',canvas_format:'vertical',base_size:56,max_size:112,speed:40},members:[
+  {id:'viewer',character_id:'pokemon-ivysaur',sprite_seed:0,user:'Luna',coins:1}
+ ]};
+ const sprite='/static/stream-buddies/pokemon-150/2.png';
+ const s=setup({feed,characters:[{id:'cat',theme:'mascotas'},{id:'pokemon-ivysaur',theme:'pokemon',static_sprite:sprite},
+  {id:'pokemon-pikachu',theme:'pokemon'}],metadata:{'pokemon-pikachu':{frames:4}}});
+ await s.poll();
+ const actor=s.nodes.find(n=>n.className==='buddy'),img=actor.children[2].children[0];
+ assert.equal(s.stage.dataset.format,'vertical');assert.equal(img.src,sprite);
+ feed.settings.canvas_format='horizontal';feed.members[0].character_id='pokemon-pikachu';
+ await s.poll();
+ assert.equal(s.stage.dataset.format,'horizontal');assert.equal(s.nodes.filter(n=>n.className==='buddy').length,1);
+ assert.match(img.src,/walk-v3\/pokemon-pikachu\.png/);assert.equal(img.style.width,'400%');
 });
 
 test('authored twelve-frame knight uses its own frame count and idle sprite',()=>{
