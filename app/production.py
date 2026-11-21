@@ -258,6 +258,8 @@ class Production:
                         self.settings['announcement'] = str(data['announcement'])[:500]
                     self.settings['revision'] += 1
                     if self.settings['emergency'] or self.settings['scene'] != 'talk':
+                        obs = getattr(self.r, 'obs_direct', None)
+                        if obs is not None:obs.reset_clips()
                         minecraft = getattr(self.r, 'minecraft', None)
                         if minecraft is not None:minecraft.revision += 1
                         interactive = getattr(self.r, 'interactive', None)

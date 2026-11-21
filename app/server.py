@@ -312,6 +312,14 @@ def _tiktok_public_username(*owners):
     return ""
 
 
+def _tiktok_profile_name(user):
+    for field in ("nickname", "display_name"):
+        value = getattr(user, field, None)
+        if isinstance(value, str) and value.strip():
+            return value.strip()[:160]
+    return ""
+
+
 def observe_participant(user, source="activity", joined=False, event=None):
     return _observe_participants((user,), source, joined, event)
 
@@ -325,8 +333,7 @@ def _observe_participants(users, source, joined=False, event=None):
     with feed_lock:
         _expire_inactive_participants(now)
         for user in users:
-            name = getattr(user, 'nickname', None) or getattr(user, 'display_name', None)
-            display_name = name.strip() if isinstance(name, str) else ''
+            display_name = _tiktok_profile_name(user)
             username = _tiktok_public_username(user, event) or display_name
             key = username.casefold()
             if not key or key in seen:
@@ -649,8 +656,7 @@ def handle_comment_event(event, session=None):
     try:
         user = getattr(event, "user", None)
         username = _tiktok_public_username(user, event)
-        display_name = (getattr(user, "nickname", None) or
-                        getattr(user, "display_name", None) or username or "Espectador")
+        display_name = _tiktok_profile_name(user) or username or "Espectador"
         observe_participant(user, "comment", event=event)
         common = getattr(event, "common", None)
         message_id = str(getattr(common, "msg_id", "") or uuid4().hex)
@@ -760,6 +766,7 @@ def publish_activity_payload(kind, record, message_id=None, session=None):
     identity = f"{kind}:{message_id or uuid4().hex}"
     payload = {"id": identity, "session": feed_session, "kind": kind,
                "user": "@" + str(record.get("user") or "Espectador").lstrip("@")[:159],
+               "display_name": str(record.get("display_name") or "").strip()[:160],
                "comment": label, "emoji": emoji,
                "timestamp": time.strftime("%H:%M:%S"), "occurred_at": time.time(),
                "platform": "tiktok", "avatar_url": record.get("avatar_url")}
@@ -962,6 +969,7 @@ def handle_gift_event(event, update_catalog=True):
         diagnostics["gift"] = time.time()
         stream_buddies.record_donor(public_handle)
         record = {"id": key, "user": f"@{username}", "public_handle": public_handle, "avatar_url": avatar_url(user),
+                  "display_name": _tiktok_profile_name(user),
                   "gift": getattr(gift, "name", None) or f"Regalo #{gift_id}",
                   "gift_id": str(gift_id),
                   "image_url": image_url(getattr(gift, "image", None)),
@@ -1258,7 +1266,9 @@ def run_tiktok_live(username: str):
                 async def on_extra(event, kind=kind):
                     if not current_run(): return
                     message_id=getattr(getattr(event,'common',None),'msg_id',0) or uuid4().hex
-                    extra_record={"user":getattr(getattr(event,"user",None),"unique_id",None), "avatar_url":avatar_url(getattr(event,"user",None))}
+                    user = getattr(event, "user", None)
+                    extra_record = {"user": _tiktok_public_username(user, event),
+                                    "display_name": _tiktok_profile_name(user), "avatar_url": avatar_url(user)}
                     publish_activity_payload(kind, extra_record, message_id, run_session)
                     live_counters.event(kind,message_id,extra_record)
                     interactive.event(kind,extra_record,message_id)

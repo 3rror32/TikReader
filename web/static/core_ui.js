@@ -12,6 +12,7 @@ let syncingFeed = false;
 let syncCursor = 0;
 let historySession = null;
 let giftVersion = -1;
+let visibleGifts = [];
 let statsRevision = -1;
 let syncTimer;
 const statTimers = new Map();
@@ -55,6 +56,7 @@ function receiveComment(data, live = true) {
     feedSession = data.session;
     syncCursor = 0;
     giftVersion = -1;
+    visibleGifts = [];
     statsRevision = -1;
     seenComments.clear();
     deletedMessages.clear(); deletedUsers.clear();
@@ -74,6 +76,7 @@ function receiveHistory(snapshot, incremental = false) {
     feedSession = snapshot.session;
     syncCursor = 0;
     giftVersion = -1;
+    visibleGifts = [];
     statsRevision = -1;
     seenComments.clear();
     deletedMessages.clear(); deletedUsers.clear();
@@ -115,12 +118,18 @@ function receiveGifts(snapshot) {
   const gifts = (snapshot.gifts || []).filter(gift => !gift.summary);
   const verifiedSnapshot = {...snapshot, gifts};
   if (window.Studio) Studio.gifts(verifiedSnapshot);
+  visibleGifts = gifts;
+  renderGiftRows();
+}
+
+function renderGiftRows() {
   const rows = document.getElementById('gift-rows');
   rows.replaceChildren();
-  for (const gift of gifts) {
+  for (const gift of visibleGifts) {
+    const label = window.Studio?.visibleName?.(gift) ?? gift.user;
     const row = document.createElement('tr');
     const quantity = `×${Number(gift.count)}<small style="display:block;color:var(--text-muted)">${gift.diamonds == null ? '◇ sin dato' : `${Number(gift.diamonds)} ◇`}</small>`;
-    row.innerHTML = `<td style="padding:10px 6px">${escapeHtml(gift.user)}</td>
+    row.innerHTML = `<td style="padding:10px 6px">${escapeHtml(label)}</td>
       <td style="padding:10px 6px">${escapeHtml(gift.gift)}</td>
       <td style="padding:10px 6px">${quantity}</td>
       <td style="padding:10px 6px;white-space:nowrap">${escapeHtml(formatCommentTime(gift.timestamp))}</td>`;
@@ -137,12 +146,12 @@ function receiveGifts(snapshot) {
       } catch (_) {}
     }
     if (gift.avatar_url) {
-      try {const url=new URL(gift.avatar_url);if(url.protocol==='https:'&&!url.username){const img=document.createElement('img');img.src=url.href;img.alt=`Foto de ${gift.user}`;img.style.cssText='width:28px;height:28px;border-radius:50%;display:block;margin-bottom:5px';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});row.children[0].prepend(img);}}catch(_){}
+      try {const url=new URL(gift.avatar_url);if(url.protocol==='https:'&&!url.username){const img=document.createElement('img');img.src=url.href;img.alt=`Foto de ${label}`;img.style.cssText='width:28px;height:28px;border-radius:50%;display:block;margin-bottom:5px';img.referrerPolicy='no-referrer';img.addEventListener('error',()=>img.remove(),{once:true});row.children[0].prepend(img);}}catch(_){}
     }
     rows.appendChild(row);
   }
-  document.getElementById('gift-table').hidden = !gifts.length;
-  document.getElementById('gift-empty').hidden = !!gifts.length;
+  document.getElementById('gift-table').hidden = !visibleGifts.length;
+  document.getElementById('gift-empty').hidden = !!visibleGifts.length;
 }
 
 async function syncFeed() {
@@ -257,6 +266,7 @@ function formatCommentTime(timestamp) {
 
 function addComment({ user, display_name, emoji, comment, timestamp, sequence, avatar_url, badges, id, session, answered, platform_label, kind, platform, upstream_id, user_id }, live = false) {
   const isActivity = Boolean(kind && kind !== 'comment');
+  const label = window.Studio?.visibleName?.({user, display_name}) ?? user;
   if (!isActivity) commentCount++;
 
   // Remove empty state
@@ -274,7 +284,7 @@ function addComment({ user, display_name, emoji, comment, timestamp, sequence, a
   card.innerHTML = `
     <div class="avatar" style="background:${getAvatarGrad(user)}">${escapeHtml(emoji || '💬')}</div>
     <div class="comment-body">
-      <div class="comment-user">${escapeHtml(user)}</div>
+      <div class="comment-user">${escapeHtml(label)}</div>
       <div class="comment-text">${escapeHtml(comment)}</div>
       <div class="comment-meta">${escapeHtml(formatCommentTime(timestamp))}</div>
     </div>`;
@@ -296,7 +306,7 @@ function addComment({ user, display_name, emoji, comment, timestamp, sequence, a
       if (url.protocol === 'https:' && !url.username) {
         const avatar = card.querySelector('.avatar');
         const photo = document.createElement('img');
-        photo.alt = `Foto de ${user}`;
+        photo.alt = `Foto de ${label}`;
         photo.referrerPolicy = 'no-referrer';
         photo.loading = 'lazy';
         photo.decoding = 'async';

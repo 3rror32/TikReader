@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subathon / Giftathon</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: transparent; color: white; font: 600 1rem system-ui, sans-serif; }
+  main { display: inline-grid; padding: .6em 1.2em; border-inline-start: .35em solid #54d9c9;
+         border-radius: .35em; background: #17222aee; }
+  main[hidden] { display: none; }
+  small { text-transform: uppercase; letter-spacing: .12em; color: #9fe7da; }
+  time { font-size: clamp(2rem, 12vw, 6rem); font-variant-numeric: tabular-nums; line-height: 1.15; }
+</style>
+<main hidden><small>Subathon / Giftathon</small><time>00:00:00</time></main>
+<script>
+  const clock = document.querySelector('main'), time = document.querySelector('time');
+  let seconds = 0, received = 0, running = false;
+  function draw() {
+    const remaining = Math.max(0, seconds - (running ? Math.floor((performance.now() - received) / 1000) : 0));
+    time.textContent = [Math.floor(remaining / 3600), Math.floor(remaining / 60) % 60, remaining % 60]
+      .map(value => String(value).padStart(2, '0')).join(':');
+  }
+  async function refresh() {
+    try {
+      const response = await fetch('/broadcast/subathon' + location.search, {cache:'no-store', signal:AbortSignal.timeout(3000)});
+      if (!response.ok) throw Error();
+      const state = await response.json();
+      seconds = state.remaining;
+      received = performance.now();
+      running = state.running;
+      draw();
+      clock.hidden = state.muted;
+    } catch {
+      clock.hidden = true;
+    } finally {
+      setTimeout(refresh, 1500);
+    }
+  }
+  setInterval(draw, 200);
+  refresh();
+</script>
+</html>

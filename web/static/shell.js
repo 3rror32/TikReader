@@ -209,6 +209,14 @@ window.Shell=(()=>{
     ]
   ],
   [
+    "Avanzados",
+    [
+      ["Subathon / Giftathon", "subathon"],
+      ["Paquete de creador", "creator-package"],
+      ["Clips automáticos de OBS", "obs-clips"]
+    ]
+  ],
+  [
     "Diagnóstico",
     [
       [

@@ -4,15 +4,23 @@ This beta feature overview does not certify the installer or real-broadcast inte
 
 ## Windows package
 
-Planned release asset: `TikReader-1.0.0.10-Beta-Setup.exe` for Windows 10/11 x64. The packaging configuration includes an isolated Python runtime, PySide6/Qt WebEngine, and the Spanish Vosk caption model. Optional Kokoro voices download separately; custom RVC requires separate preparation.
+Local build: `release/TikReader-1.0.0.10-Beta-Setup.exe` for Windows 10/11 x64. This installer is **unvalidated**, has dirty source provenance, and is not ready for public release. The packaging configuration includes an isolated Python runtime, PySide6/Qt WebEngine, and the Spanish Vosk caption model. Optional Kokoro voices download separately; custom RVC requires separate preparation.
 
 ## Package verification
 
-No 1.0.0.10 installer has been built or validated as part of this preparation. Installer size, SHA-256, binary source commit, distributed-source comparison, packaged-runtime checks, clean-Windows checks, and hosted CI results are pending for the selected delivery commit.
+A local build completed with these recorded artifact facts:
 
-Earlier installers and reports describe older candidates and are not validation evidence for 1.0.0.10. No application tests or builds were run during this metadata/documentation preparation.
+- Installer size: **554,073,997 bytes**.
+- SHA-256: `9F6E8883ABA746F40FA997639D6F19B758983D610F659CB9CFE6CE198DB805CE`.
+- Build log: `release/build-installer-20261118-095833-111.log`.
+- Package ID: `a2ed10cff834765e50a6d5e05b1e13f38a016e20510635fd220580e0bc2ba2a0`.
+- Distribution manifest: source revision `98f3ee3`, with `source_dirty:true`.
 
-After a matching installer and checksum are produced, verify the downloaded installer against its `SHA256SUMS.txt`. Local reports containing private paths are not release attachments.
+The official build regenerated tracked `web/static/build/broadcast.css`, `web/static/build/broadcast.js`, and `web/static/build/controlCenter.js`. A decision to commit those generated assets and rebuild for clean provenance remains pending. The current installer does not establish a final source-matched candidate.
+
+No tests, validation, QA, upload, tag, or publication ran. Distributed-source comparison, packaged-runtime checks, clean-Windows checks, and hosted CI results remain pending. Earlier installers and reports describe older candidates and are not validation evidence for 1.0.0.10.
+
+After a final source-matched candidate is built and validated, prepare its checksum attachment and verify the downloaded installer against it. Local reports containing private paths are not release attachments.
 
 ## Changes since 1.0.0.9
 

@@ -1,10 +1,12 @@
 """Bounded local event rules. External actions are explicit and disabled by default."""
 import json
+import math
 import time
 import threading
 import queue
 import heapq
 import random
+import sqlite3
 import bank_storage
 from collections import OrderedDict, deque, Counter
 from uuid import uuid4, UUID
@@ -14,6 +16,80 @@ from flask import request, jsonify, send_file, render_template
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
+
+
+class Subathon:
+    increments = dict(comment=0, like=0, follow=10, share=5, subscribe=300, gift=30)
+    defaults = dict(initial=1800, maximum=86400, **increments)
+
+    def __init__(self, runtime):
+        self.r = runtime
+        self.config = dict(self.defaults)
+        self.paused = self.config['initial']
+        self.deadline = 0
+        self.error = ''
+
+    def validate(self, data):
+        if not isinstance(data, dict) or data.keys() != self.defaults.keys():
+            raise ValueError('Configuración del reloj incompleta')
+        for key, value in data.items():
+            low, high = (1, 604800) if key in ('initial', 'maximum') else (0, 86400)
+            if type(value) is not int or not low <= value <= high:
+                raise ValueError(f'Valor fuera de rango: {key}')
+        if data['initial'] > data['maximum']:
+            raise ValueError('El tiempo inicial supera el máximo')
+        return dict(data)
+
+    def restore(self, saved):
+        if not saved:
+            return
+        config = self.validate(saved['config'])
+        paused, deadline = saved['paused'], saved['deadline']
+        if not all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in (paused, deadline)):
+            raise ValueError('Estado del reloj inválido')
+        self.config, self.paused, self.deadline = config, min(paused, config['maximum']), deadline
+
+    def save(self, config, paused, deadline):
+        if self.r.archive:
+            self.r.archive.set_setting('subathon', dict(config=config, paused=paused, deadline=deadline))
+        self.config, self.paused, self.deadline = config, paused, deadline
+        self.error = ''
+
+    def snapshot(self):
+        remaining = max(0, self.deadline - time.time()) if self.deadline else self.paused
+        return dict(remaining=math.ceil(min(remaining, self.config['maximum'])), running=bool(self.deadline and remaining))
+
+    def control(self, data):
+        if not isinstance(data, dict):
+            raise ValueError('Acción del reloj inválida')
+        action = data.get('action')
+        state = self.snapshot()
+        remaining = state['remaining']
+        if action == 'configure':
+            config = self.validate(data.get('config'))
+            remaining = min(remaining, config['maximum'])
+            if not self.deadline and self.paused == self.config['initial']:
+                remaining = config['initial']
+            self.save(config, 0 if state['running'] else remaining,
+                      min(self.deadline, time.time() + remaining) if state['running'] else 0)
+        elif action == 'start':
+            if not remaining:
+                raise ValueError('Reinicia el reloj para empezar de nuevo')
+            if not state['running']:
+                self.save(self.config, 0, time.time() + remaining)
+        elif action == 'pause':
+            self.save(self.config, remaining, 0)
+        elif action == 'reset':
+            self.save(self.config, self.config['initial'], 0)
+        else:
+            raise ValueError('Acción del reloj inválida')
+
+    def event(self, kind, units):
+        increase = self.config.get(kind, 0) * units if kind in self.increments else 0
+        now = time.time()
+        if increase and self.deadline > now:
+            self.save(self.config, 0, min(now + self.config['maximum'], self.deadline + increase))
+
 
 class Interactivity:
     def __init__(self, app, runtime):
@@ -27,6 +103,7 @@ class Interactivity:
             'wheel':{'serial':0,'options':['Reto sorpresa','+1 minuto','El chat elige','Giro extra','Saludo especial','Sin premio'],'winner':'','winner_index':-1,'angle':0,'spin_start_angle':0,'spin_delta':0,'spinning':False,'duration':4.8,'turns':5,'title':'RUEDA DE LA FORTUNA','show_result':True},
             'drop':{'serial':0,'score':0,'event':None,'events':[],'title':'LLUVIA DE PUNTOS','speed':4.2,'size':64,'density':8,'show_score':True,'bank':'cochito',**bank_storage.CUSTOM_BANK_DEFAULTS}
         }
+        self.subathon = Subathon(runtime)
         self.restore_overlays()
         bank_storage.restore(self.r, self.overlay_games['drop'])
         self.overlay_serial=max([int(e['id']) for e in self.overlay_games['drop']['contents']]+[0])
@@ -38,7 +115,14 @@ class Interactivity:
 
     def restore_overlays(self):
         try:
-            saved=(self.r.archive.settings().get('interactive_overlay_games',{}) if self.r.archive else {})
+            settings = self.r.archive.settings() if self.r.archive else {}
+            saved = settings.get('interactive_overlay_games', {})
+            try:
+                self.subathon.restore(settings.get('subathon'))
+            except (KeyError, ValueError, TypeError, OverflowError):
+                self.subathon.error = 'No se pudo restaurar el reloj. Revisa sus ajustes.'
+            if getattr(self.r, 'obs_direct', None):
+                self.r.obs_direct.restore_clips(settings.get('obs_clips'))
             if isinstance(saved,dict):
                 for game,keys in {'wheel':('options','duration','turns','title','show_result'),'drop':('speed','size','density','title','show_score','bank',*bank_storage.CUSTOM_BANK_DEFAULTS)}.items():
                     if isinstance(saved.get(game),dict):self.overlay_games[game].update({k:saved[game][k] for k in keys if k in saved[game]})
@@ -229,7 +313,7 @@ class Interactivity:
         if not isinstance(name,str) or len(name)!=36 or name[-4:]!='.wav': raise ValueError('Archivo inválido')
         UUID(hex=name[:-4]);return self.folder/name
 
-    def event(self, kind, record, event_id, quantity=None):
+    def event(self, kind, record, event_id, quantity=None, *, live=True):
         with self.lock:
             if self.session!=self.r.feed_session:
                 self.session=self.r.feed_session;self.seen.clear();self.last.clear();self.effects.clear();self.usage.clear();self.pending.clear();self.poll=None
@@ -243,6 +327,14 @@ class Interactivity:
                 self.deposit_gifts(record, quantity)
             if self.r.production.settings['emergency'] or self.r.production.settings['scene']!='talk':
                 self.record_trace('Evento','Omitido: emisión silenciada',event_id,kind);return
+            if live and not getattr(getattr(self.r, 'simulation', None), 'active', False):
+                try:
+                    self.subathon.event(kind, max(0, quantity) if quantity is not None else 1)
+                except sqlite3.Error:
+                    self.subathon.error = 'El almacenamiento local no pudo guardar el último incremento.'
+                obs = getattr(self.r, 'obs_direct', None)
+                if obs:
+                    obs.activity_event(kind)
             if not any(r['enabled'] and r['event']==kind for r in self.rules):
                 self.record_trace('Evento','Sin reglas activas para este evento',event_id,kind)
             if kind=='comment' and self.poll and self.poll['active']:
@@ -370,6 +462,29 @@ class Interactivity:
             finally:self.jobs.task_done()
 
     def register(self,app):
+        @app.route('/operator/subathon', methods=['GET', 'POST'])
+        def subathon_controls():
+            with self.lock:
+                if request.method == 'POST':
+                    try:
+                        self.subathon.control(request.get_json(silent=True))
+                    except ValueError as exc:
+                        return jsonify(error=str(exc)), 400
+                    except sqlite3.Error:
+                        return jsonify(error='El almacenamiento local no pudo guardar el reloj'), 503
+                return jsonify(config=self.subathon.config, error=self.subathon.error, **self.subathon.snapshot())
+
+        @app.get('/widget/subathon')
+        def subathon_overlay():
+            return render_template('subathon_overlay.html')
+
+        @app.get('/broadcast/subathon')
+        def subathon_broadcast():
+            with self.lock:
+                production = self.r.production.settings
+                return jsonify(muted=production['emergency'] or production['scene'] != 'talk',
+                               **self.subathon.snapshot())
+
         @app.route('/interactivity',methods=['GET','POST'])
         def config():
             with self.lock:
