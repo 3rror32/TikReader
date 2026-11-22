@@ -1,9 +1,7 @@
 (() => {
   'use strict';
 
-  const media = matchMedia('(prefers-reduced-motion: reduce)');
-  const reduced = () => media.matches
-    || document.body.classList.contains('menu-motion-reduced')
+  const reduced = () => document.body.classList.contains('menu-motion-reduced')
     || document.documentElement.dataset.motionLevel === 'reduced';
   let preferenceRevision = 0;
 
@@ -52,7 +50,6 @@
     replayDisclosure(details);
   }, true);
 
-  media.addEventListener('change', syncMotion);
   new MutationObserver(syncMotion).observe(document.body, {
     attributes: true, attributeFilter: ['class', 'data-live-state'],
   });

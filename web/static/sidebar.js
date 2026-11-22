@@ -98,7 +98,6 @@
   backdrop.className = 'sidebar-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
   document.body.append(backdrop);
-  const systemReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const motionSelect = document.getElementById('motion-level-select');
   const motionStatus = document.getElementById('menu-motion-status');
   function storedMotionLevel() {
@@ -109,26 +108,22 @@
       return saved;
     } catch (_) { return 'subtle'; }
   }
-  function motionAllowed() { return storedMotionLevel() !== 'reduced' && !systemReducedMotion.matches; }
+  function motionAllowed() { return storedMotionLevel() !== 'reduced'; }
   function applyMotionPreference() {
     const selected = storedMotionLevel();
-    const effective = systemReducedMotion.matches ? 'reduced' : selected;
-    document.documentElement.dataset.motionLevel = effective;
-    document.body.classList.toggle('menu-motion-reduced', effective === 'reduced');
+    document.documentElement.dataset.motionLevel = selected;
+    document.body.classList.toggle('menu-motion-reduced', selected === 'reduced');
     if (motionSelect) motionSelect.value = selected;
     if (motionStatus) {
-      motionStatus.textContent = systemReducedMotion.matches
-        ? 'Windows solicita movimiento reducido; TikReader lo respetará.'
-        : selected === 'reduced' ? 'Movimiento reducido en toda la interfaz.'
-          : selected === 'expressive' ? 'Movimiento más visible, sin animación decorativa constante.'
-            : 'Transiciones breves y reacciones suaves.';
+      motionStatus.textContent = selected === 'reduced' ? 'Movimiento reducido en toda la interfaz.'
+        : selected === 'expressive' ? 'Movimiento más visible, sin animación decorativa constante.'
+          : 'Transiciones breves y reacciones suaves.';
     }
   }
   if (motionSelect) motionSelect.addEventListener('change', () => {
     try { localStorage.setItem('tikreader.menuMotion', motionSelect.value); } catch (_) {}
     applyMotionPreference();
   });
-  systemReducedMotion.addEventListener('change', applyMotionPreference);
   applyMotionPreference();
   let collapsed = false;
   try { collapsed = localStorage.getItem('tikreader.sidebarCollapsed') === 'true'; } catch (_) {}
