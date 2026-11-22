@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1188" viewBox="0 0 1680 1188" role="img" aria-labelledby="title description">
+  <title id="title">Constancia de ejemplo con datos ficticios</title>
+  <desc id="description">Diseño ilustrativo horizontal. No contiene datos personales, logotipo, sello ni firma. Sin validez oficial.</desc>
+  <defs>
+    <pattern id="paper-lines" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 12H12" stroke="#e8e2d5" stroke-width="0.35" opacity="0.32"/>
+    </pattern>
+    <style>
+      .sans { font-family: 'Segoe UI', Arial, sans-serif; }
+      .serif { font-family: Georgia, 'Times New Roman', serif; }
+      .navy { fill: #183143; }
+      .teal { fill: #256667; }
+      .muted { fill: #5b6970; }
+    </style>
+  </defs>
+
+  <!-- Original decorative geometry; no institutional branding or seal. -->
+  <rect width="1680" height="1188" fill="#f8f5ed"/>
+  <rect width="1680" height="1188" fill="url(#paper-lines)"/>
+  <path d="M0 0H228L0 228Z" fill="#183143"/>
+  <path d="M0 257L257 0" stroke="#b79a5c" stroke-width="4"/>
+  <path d="M1680 1188H1452L1680 960Z" fill="#256667"/>
+  <path d="M1680 931L1423 1188" stroke="#b79a5c" stroke-width="4"/>
+  <rect x="60" y="60" width="1560" height="1068" fill="none" stroke="#183143" stroke-width="2"/>
+  <rect x="75" y="75" width="1530" height="1038" fill="none" stroke="#b79a5c" stroke-width="1"/>
+
+  <!-- Prominent sample status remains part of the editable design. -->
+  <rect x="324" y="116" width="1032" height="66" rx="4" fill="#e4eeea"/>
+  <text x="840" y="159" text-anchor="middle" class="sans teal" font-size="27" font-weight="700" letter-spacing="1.5">EJEMPLO · DATOS FICTICIOS · SIN VALIDEZ OFICIAL</text>
+
+  <text x="840" y="302" text-anchor="middle" class="sans navy" font-size="57" font-weight="600" letter-spacing="5">CONSTANCIA DE EJEMPLO</text>
+  <path d="M690 344H990" stroke="#b79a5c" stroke-width="2"/>
+  <text x="840" y="411" text-anchor="middle" class="sans muted" font-size="28">Se hace constar que</text>
+
+  <text x="840" y="520" text-anchor="middle" class="serif navy" font-size="78">Nombre de ejemplo</text>
+  <path d="M420 558H1260" stroke="#b79a5c" stroke-width="1.5"/>
+  <text x="840" y="637" text-anchor="middle" class="sans muted" font-size="28">por completar satisfactoriamente</text>
+  <text x="840" y="714" text-anchor="middle" class="serif teal" font-size="47">[Nombre de la actividad]</text>
+
+  <text x="240" y="864" class="sans navy" font-size="27">Fecha: [dd/mm/aaaa]</text>
+  <text x="1440" y="864" text-anchor="end" class="sans navy" font-size="27">Organización de ejemplo</text>
+
+  <!-- Intentionally unsigned signature field. -->
+  <path d="M620 982H1060" stroke="#183143" stroke-width="1.4"/>
+  <text x="840" y="1025" text-anchor="middle" class="sans muted" font-size="25">Nombre y cargo</text>
+  <text x="840" y="1083" text-anchor="middle" class="sans muted" font-size="18" letter-spacing="1.2">PLANTILLA ILUSTRATIVA</text>
+</svg>

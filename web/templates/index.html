@@ -1289,6 +1289,62 @@
 <script src="/static/overlay_gallery.js?v=webcam-custom-1"></script>
 <script src="/static/custom_overlays.js?v=1"></script>
 {% include 'production.html' %}
+<section class="studio-pane" data-section="subathon" hidden>
+  <h2>Subathon / Giftathon</h2>
+  <article class="setting-card">
+    <p>Extiende la cuenta regresiva con los eventos del LIVE mientras el reloj está en marcha.</p>
+    <h3><output id="subathon-time" aria-label="Tiempo restante">--:--:--</output></h3>
+    <div id="subathon-actions">
+      <button type="button" data-clock-action="start">Iniciar</button>
+      <button type="button" data-clock-action="pause">Pausar</button>
+      <button type="button" data-clock-action="reset">Reiniciar</button>
+    </div>
+    <p><label>URL de la fuente de navegador para OBS <input id="subathon-url" readonly></label></p>
+  </article>
+  <form id="subathon-config" class="setting-card">
+    <fieldset><legend>Duración en segundos</legend>
+      <label>Tiempo inicial <input required name="initial" type="number" min="1" max="604800"></label>
+      <label>Máximo restante <input required name="maximum" type="number" min="1" max="604800"></label>
+    </fieldset>
+    <fieldset id="subathon-increments"><legend>Segundos añadidos por evento</legend></fieldset>
+    <button>Guardar duración e incrementos</button>
+  </form>
+  <p id="subathon-status" role="status"></p>
+</section>
+<section class="studio-pane" data-section="creator-package" hidden>
+  <h2>Paquete de creador</h2>
+  <article class="setting-card">
+    <h3>Exportar</h3>
+    <p>Descarga tus borradores de escenas, reglas, sonidos, archivos de las capas y configuración de puntos.</p>
+    <button id="creator-package-export" type="button">Descargar .tikreader</button>
+  </article>
+  <form id="creator-package-import" class="setting-card">
+    <h3>Importar</h3>
+    <p>Las escenas entran como borradores y las reglas llegan desactivadas. Los elementos con el mismo identificador y la configuración de puntos se reemplazan. Los saldos de los espectadores se conservan.</p>
+    <label>Paquete .tikreader (máximo 80 MB) <input name="package" required type="file" accept=".tikreader"></label>
+    <button>Validar e importar</button>
+  </form>
+  <p id="creator-package-status" role="status"></p>
+</section>
+<section class="studio-pane" data-section="obs-clips" hidden>
+  <h2>Clips automáticos de OBS</h2>
+  <form id="obs-clips-config" class="setting-card">
+    <p>Activa el búfer de repetición en OBS y conecta su WebSocket en <a href="#obs-direct">Escenas</a>.</p>
+    <label><input type="checkbox" name="enabled"> Guardar repeticiones automáticamente</label>
+    <fieldset><legend>Pico de actividad</legend>
+      <label>Eventos necesarios <input required type="number" name="threshold" min="1" max="1000"></label>
+      <label>Ventana en segundos <input required type="number" name="window" min="1" max="300"></label>
+      <label>Espera entre clips en segundos <input required type="number" name="cooldown" min="1" max="3600"></label>
+    </fieldset>
+    <fieldset><legend>Micrófono</legend>
+      <label><input type="checkbox" name="microphone"> Guardar también por un pico de voz</label>
+      <label>Nivel mínimo (%) <input required type="number" name="mic_level" min="1" max="100"></label>
+      <p>Usa el micrófono de <a href="#production">Emisión</a> para detectar el nivel en esta computadora.</p>
+    </fieldset>
+    <button>Guardar configuración de clips</button>
+  </form>
+  <p id="obs-clips-status" role="status"></p>
+</section>
 <script src="/static/effect_queue.js?v=2"></script>
 <script src="/static/interactivity.js?v=20260912-live-links"></script>
 
