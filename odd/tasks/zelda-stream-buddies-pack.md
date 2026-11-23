@@ -42,5 +42,5 @@ Stream Buddies supports ZIP based character collections, but the built-in choice
 - Directory-layout verification: `assets/sprite-packs/zelda/` contains `zelda.zip`, `manifest.json`, `README.md`, and `sheets/link.png`, `sheets/zelda.png`, `sheets/ganondorf.png`, and `sheets/navi.png`. The directory manifest and four sheets byte-match the five ZIP entries; the old root-level `assets/sprite-packs/zelda.zip` is absent.
 - Reverification from `app`: the relocated archive was accepted and the reader reported `accepted 4 characters`.
 - Initial work-unit commit: `4b2afe2` (`feat(stream-buddies): add Zelda sprite pack`).
-- Directory-alignment work-unit commit: pending.
+- Directory-alignment work-unit commit: `e7dc2e5` (`feat(stream-buddies): align Zelda pack layout`).
 - Next step: import `assets/sprite-packs/zelda/zelda.zip` from the Stream Buddies settings.
