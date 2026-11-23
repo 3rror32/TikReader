@@ -36,5 +36,5 @@ Stream Buddies supports ZIP based character collections. A Straw Hat crew pack g
 - Engram mirror: pending because no Engram memory tools are available in this session.
 - Native review: unavailable because `gentle-ai` is not installed or discoverable in this environment; both `review mode status` and `review assess` returned command-not-found. No review approval is claimed.
 - Observed results: the first required reader check failed with `ValueError: Entrada ZIP no admitida` because the ZIP stored sheets as `sheets/<id>.png`; `read_pack` expects root-level `<id>.png` entries. Repacked the unchanged manifest with ten root-level PNG entries. The required reader check then printed `accepted 10 characters`; archive entries and sheet SHA-256 contents match the directory manifest/sheets, and the ZIP is 795,802 bytes (below 8 MiB). An independent verifier and parent spot check also accepted the final ZIP. No test suite was run.
-- Work-unit commit: pending.
+- Work-unit commit: `269bbd3` (`feat(stream-buddies): add One Piece sprite pack`).
 - Next step: import `assets/sprite-packs/one-piece/one-piece.zip` from the Stream Buddies settings.
