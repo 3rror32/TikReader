@@ -71,7 +71,6 @@
 .timer-source-panel summary{cursor:pointer;color:var(--skin-text,#f3f6f8);font-weight:700}
 .timer-source-panel .overlay-actions{max-width:520px}
 .timer-source-panel code{display:block;margin-top:9px;padding:9px;background:#071015;color:#8fa6b2;overflow:auto;font:11px var(--font-data,'IBM Plex Mono',monospace)}
-.timer-source-panel .overlay-source-resolution{max-width:720px}
 @media(max-width:900px){.timer-configuration{grid-template-columns:1fr}.timer-panel-copy{min-height:0}.overlay-editor.timer-editor #overlay-style-controls{grid-template-columns:1fr}.overlay-editor.timer-editor #overlay-style-controls>*{grid-column:1!important}}
 @media(max-width:760px){.timer-workspace .timer-console{grid-template-columns:minmax(0,1fr)}.timer-workspace .timer-face{min-height:180px}.overlay-editor.timer-editor .timer-workspace .live-tool-hero{display:block}.overlay-editor.timer-editor .timer-workspace .live-tool-hero p{margin-top:8px;text-align:left}}
 @media(prefers-reduced-motion:reduce){.timer-workspace .timer-clock.timer-digit-changing{animation:none!important}.timer-workspace .timer-face{transition:none}}

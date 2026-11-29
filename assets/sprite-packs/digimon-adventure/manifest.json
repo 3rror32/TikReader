@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "id": "digimon-adventure",
+  "name": "Digimon Adventure",
+  "characters": [
+    {
+      "id": "agumon",
+      "name": "Agumon",
+      "frame_width": 135,
+      "frame_height": 180,
+      "frames": 4,
+      "directions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "gabumon",
+      "name": "Gabumon",
+      "frame_width": 162,
+      "frame_height": 180,
+      "frames": 4,
+      "directions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "greymon",
+      "name": "Greymon",
+      "frame_width": 169,
+      "frame_height": 180,
+      "frames": 4,
+      "directions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "biyomon",
+      "name": "Biyomon",
+      "frame_width": 177,
+      "frame_height": 180,
+      "frames": 4,
+      "directions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "tentomon",
+      "name": "Tentomon",
+      "frame_width": 180,
+      "frame_height": 177,
+      "frames": 4,
+      "directions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "palmon",
+      "name": "Palmon",
+      "frame_width": 129,
+      "frame_height": 180,
+      "frames": 4,
+      "directions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "gomamon",
+      "name": "Gomamon",
+      "frame_width": 169,
+      "frame_height": 180,
+      "frames": 4,
+      "directions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    },
+    {
+      "id": "tailmon",
+      "name": "Tailmon",
+      "frame_width": 178,
+      "frame_height": 180,
+      "frames": 4,
+      "directions": [
+        "up",
+        "down",
+        "left",
+        "right"
+      ]
+    }
+  ]
+}

@@ -283,7 +283,7 @@
     ['mic-caption-echo-cancellation', 'echoCancellation'],
     ['mic-caption-auto-gain', 'autoGainControl']
   ];
-  const overlayUrl = window.overlayUrl ? window.overlayUrl('/widget/microphone-captions') : `${location.origin}/widget/microphone-captions`;
+  const overlayUrl = window.overlayUrl('/widget/microphone-captions');
   const urlCode = $('mic-caption-url');
   let settings = null;
   let recognition = null;

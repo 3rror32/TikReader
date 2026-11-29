@@ -274,7 +274,6 @@ test('copied overlay URL follows the selected canvas format',()=>{
  let copied=new URL(nodes['overlay-selected-url'].textContent);
  assert.equal(copied.searchParams.get('canvas_format'),'horizontal');
  assert.equal(copied.hash,'#tikreader.local');
- assert.match(nodes['overlay-source-resolution'].textContent,/1920 × 1080/);
  window.OverlayCanvas.apply('vertical');
  assert.equal(screen.dataset.canvasFormat,'vertical');
  assert.equal(stage.dataset.canvasFormat,'vertical');
@@ -282,7 +281,6 @@ test('copied overlay URL follows the selected canvas format',()=>{
  assert.equal(copied.searchParams.get('canvas_format'),'vertical');
  assert.equal(new URL(nodes['overlay-open'].href).searchParams.get('canvas_format'),'vertical');
  assert.equal(nodes['overlay-copy'].textContent,'Copiar URL');
- assert.match(nodes['overlay-source-resolution'].textContent,/1080 × 1920/);
  window.OverlayCanvas.setTarget('/widget/stream-buddies',{preview:true});
  const previewUrl=new URL(nodes['overlay-open'].href);
  assert.equal(previewUrl.searchParams.get('canvas_format'),'vertical');

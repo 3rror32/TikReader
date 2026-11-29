@@ -1,0 +1,137 @@
+{
+    "characters":  [
+                       {
+                           "id":  "luffy",
+                           "name":  "Luffy",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "zoro",
+                           "name":  "Zoro",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "nami",
+                           "name":  "Nami",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "usopp",
+                           "name":  "Usopp",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "sanji",
+                           "name":  "Sanji",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "chopper",
+                           "name":  "Chopper",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "robin",
+                           "name":  "Robin",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "franky",
+                           "name":  "Franky",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "brook",
+                           "name":  "Brook",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       },
+                       {
+                           "id":  "jinbe",
+                           "name":  "Jinbe",
+                           "directions":  [
+                                              "down",
+                                              "left",
+                                              "right",
+                                              "up"
+                                          ],
+                           "frame_height":  64,
+                           "frames":  4,
+                           "frame_width":  64
+                       }
+                   ],
+    "name":  "One Piece — Straw Hat Crew",
+    "version":  1,
+    "id":  "one-piece"
+}
