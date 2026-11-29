@@ -100,7 +100,6 @@
  const ids={
  'tts-pause':'Pausa o continúa la lectura por voz sin desconectar el LIVE.',
  'tts-skip':'Interrumpe la lectura actual y pasa a la siguiente pendiente.',
- 'tts-test':'Lee una frase de prueba para comprobar el audio del navegador.',
  'profile-save':'Guarda los ajustes actuales en este navegador, incluidas reglas y privacidad.',
  'profile-load':'Carga el perfil. Las reglas quedan desactivadas y la emisión silenciada para revisarlas antes de continuar.',
  'profile-delete':'Elimina solo el perfil seleccionado, no el historial ni los comentarios.',

@@ -6,6 +6,7 @@ from creator_suite import CreatorSuite
 from custom_overlays import CustomOverlays
 from emoji_overlay import EmojiOverlay
 from game_hotkeys import GameHotkeys
+from google_tts import GoogleTTS
 from interactivity import Interactivity
 from live_counters import LiveCounters
 from live_tools import LiveTools
@@ -61,6 +62,7 @@ def register_runtime_services(app, runtime, project_root, config, metrics):
     add("reliability", Reliability, runtime)
     add("voice_models", VoiceModels, project_root)
     add("local_tts", LocalTTS, project_root)
+    add("google_tts", GoogleTTS)
 
     runtime.voice_downloads = VoiceDownloads(app, runtime)
     runtime.simulation = Simulation(app, runtime)

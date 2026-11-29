@@ -18,7 +18,7 @@ from app_paths import data_dir
 COLLECTIONS = dict(fantasia='Dragones', dinosaurios='Dinosaurios', cyborgs='Robots',
                    mascotas='Mascotas', goblins='Goblins', elfos='Elfos',
                    monstruos='Monstruos', chibis='Personas chibi', pokemon='Pokémon',
-                   anime='Clásicos del anime')
+                   anime='Clásicos del anime', marvel_rivals='Marvel Rivals')
 POKEMON = (('pikachu', 'Pikachu'), ('eevee', 'Eevee'), ('charizard', 'Charizard'),
            ('bulbasaur', 'Bulbasaur'), ('squirtle', 'Squirtle'), ('mewtwo', 'Mewtwo'),
            ('gengar', 'Gengar'), ('snorlax', 'Snorlax'), ('charmander', 'Charmander'),
@@ -28,6 +28,63 @@ ANIME = (('goku', 'Goku'), ('luffy', 'Luffy'), ('sailor-moon', 'Sailor Moon'),
          ('totoro', 'Totoro'), ('doraemon', 'Doraemon'), ('seiya', 'Seiya'),
          ('naruto', 'Naruto'), ('ichigo', 'Ichigo Kurosaki'), ('inuyasha', 'Inuyasha'),
          ('astro-boy', 'Astro Boy'), ('tanjiro', 'Tanjiro'))
+MARVEL_RIVALS = (
+    ('adam-warlock', 'Adam Warlock'),
+    ('angela', 'Angela'),
+    ('black-cat', 'Black Cat'),
+    ('black-panther', 'Black Panther'),
+    ('black-widow', 'Black Widow'),
+    ('blade', 'Blade'),
+    ('captain-america', 'Captain America'),
+    ('cloak-and-dagger', 'Cloak and Dagger'),
+    ('cyclops', 'Cyclops'),
+    ('daredevil', 'Daredevil'),
+    ('deadpool', 'Deadpool'),
+    ('devil-dinosaur', 'Devil Dinosaur'),
+    ('doctor-strange', 'Doctor Strange'),
+    ('elsa-bloodstone', 'Elsa Bloodstone'),
+    ('emma-frost', 'Emma Frost'),
+    ('gambit', 'Gambit'),
+    ('gorr-the-god-butcher', 'Gorr the God Butcher'),
+    ('groot', 'Groot'),
+    ('hawkeye', 'Hawkeye'),
+    ('hela', 'Hela'),
+    ('hulk', 'Hulk'),
+    ('human-torch', 'Human Torch'),
+    ('invisible-woman', 'Invisible Woman'),
+    ('iron-fist', 'Iron Fist'),
+    ('iron-man', 'Iron Man'),
+    ('jeff-the-land-shark', 'Jeff the Land Shark'),
+    ('jubilee', 'Jubilee'),
+    ('loki', 'Loki'),
+    ('luna-snow', 'Luna Snow'),
+    ('magik', 'Magik'),
+    ('magneto', 'Magneto'),
+    ('mantis', 'Mantis'),
+    ('mister-fantastic', 'Mister Fantastic'),
+    ('moon-knight', 'Moon Knight'),
+    ('namor', 'Namor'),
+    ('nightcrawler', 'Nightcrawler'),
+    ('peni-parker', 'Peni Parker'),
+    ('phoenix', 'Phoenix'),
+    ('psylocke', 'Psylocke'),
+    ('rocket-raccoon', 'Rocket Raccoon'),
+    ('rogue', 'Rogue'),
+    ('scarlet-witch', 'Scarlet Witch'),
+    ('squirrel-girl', 'Squirrel Girl'),
+    ('star-lord', 'Star-Lord'),
+    ('spider-man', 'Spider-Man'),
+    ('storm', 'Storm'),
+    ('the-hood', 'The Hood'),
+    ('the-punisher', 'The Punisher'),
+    ('the-thing', 'The Thing'),
+    ('thor', 'Thor'),
+    ('ultron', 'Ultron'),
+    ('venom', 'Venom'),
+    ('white-fox', 'White Fox'),
+    ('winter-soldier', 'Winter Soldier'),
+    ('wolverine', 'Wolverine'),
+)
 DEX_NAMES = (
     "Bulbasaur Ivysaur Venusaur Charmander Charmeleon Charizard Squirtle Wartortle Blastoise Caterpie "
     "Metapod Butterfree Weedle Kakuna Beedrill Pidgey Pidgeotto Pidgeot Rattata Raticate "
@@ -56,19 +113,24 @@ DEX = {species_slug(name): number for number, name in enumerate(DEX_NAMES, 1)}
 DEX_IDS = {number: f'pokemon-{slug}' for slug, number in DEX.items()}
 ANIMATED_POKEMON = dict(POKEMON)
 CHARACTERS = [(f'{theme}-{i}', theme, f'{label} {i + 1}')
-              for theme, label in COLLECTIONS.items() if theme not in ('pokemon', 'anime') for i in range(10)] + [
+              for theme, label in COLLECTIONS.items() if theme not in ('pokemon', 'anime', 'marvel_rivals') for i in range(10)] + [
                   (f'pokemon-{slug}', 'pokemon', name) for slug, name in POKEMON] + [
-                  (f'anime-{slug}', 'anime', name) for slug, name in ANIME]
+                  (f'anime-{slug}', 'anime', name) for slug, name in ANIME] + [
+                  (f'marvel-rivals-{slug}', 'marvel_rivals', name) for slug, name in MARVEL_RIVALS]
 CATALOG = [dict(id=key, theme=theme, name=name) for key, theme, name in CHARACTERS]
+for slug, _ in MARVEL_RIVALS:
+    if slug == 'daredevil':
+        character = next(c for c in CATALOG if c['id'] == f'marvel-rivals-{slug}')
+        character['static_sprite'] = f'/static/stream-buddies/walk-v3/marvel-rivals-{slug}.png?v=marvel-static-2'
 for slug, number in DEX.items():
     if slug not in ANIMATED_POKEMON:
         character_id = DEX_IDS[number]
         name = DEX_NAMES[number - 1].replace('_', ' ')
-        CATALOG.append(dict(id=character_id, theme='pokemon', name=name,
-                            static_sprite=f'/static/stream-buddies/pokemon-150/{number}.png'))
+        CATALOG.append(dict(id=character_id, theme='pokemon', name=name, walk_sheet=True))
 DEFAULTS = dict(enabled=True, theme='fantasia', canvas_format='horizontal', font='Verdana', font_size=14,
                 line_spacing=120, letter_spacing=0, max_friends=20, base_size=56,
-                max_size=112, coins_to_max=1000, bubbles=True, speech_duration=4, speed=40, show_names=True)
+                max_size=112, coins_to_max=1000, bubbles=True, speech_duration=4, speed=40, show_names=True,
+                show_donor_count=False, donor_count_outline=True, show_commenter_name=True)
 RANGES = dict(font_size=(10, 64), line_spacing=(80, 200), letter_spacing=(0, 10),
               max_friends=(1, 50), base_size=(32, 160), max_size=(32, 160), coins_to_max=(10, 1000000),
               speech_duration=(1, 20), speed=(0, 150))
@@ -136,7 +198,7 @@ def read_pack(payload):
     disk, start_disk, entries_disk, entries, central_size, central_at, comment = struct.unpack_from(
         '<4H2IH', payload, len(payload) - 18)
     require_pack(disk == start_disk == comment == 0 and entries_disk == entries
-                 and 2 <= entries <= 33 and central_size <= 16384
+                 and 2 <= entries <= 56 and central_size <= 16384
                  and central_at + central_size == len(payload) - 22, 'Directorio ZIP inválido')
     with zipfile.ZipFile(io.BytesIO(payload)) as archive:
         files = archive.infolist()
@@ -210,17 +272,21 @@ class StreamBuddies:
             with closing(sqlite3.connect(self.pack_db)) as db:
                 if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='packs'").fetchone():
                     for key, name, catalog in db.execute('SELECT id, name, catalog FROM packs'):
-                        self.packs[key] = (name, json.loads(catalog))
+                        if key != 'marvel-rivals':
+                            self.packs[key] = (name, json.loads(catalog))
         self.register(app)
 
     def catalog(self):
-        return CATALOG + [c for _, chars in self.packs.values() for c in chars]
+        return CATALOG + [c for key, (_, chars) in self.packs.items()
+                          if key != 'marvel-rivals' for c in chars]
 
     def pack_list(self):
         return [dict(id=key, name=name, theme='pack:' + key, count=len(chars))
-                for key, (name, chars) in sorted(self.packs.items())]
+                for key, (name, chars) in sorted(self.packs.items()) if key != 'marvel-rivals']
 
     def install_pack(self, key, name, chars, sheets):
+        if key == 'marvel-rivals':
+            raise ValueError('La colección anterior de Marvel Rivals ya no está disponible')
         self.pack_db.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.pack_db)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS packs(id TEXT PRIMARY KEY, name TEXT, catalog TEXT)')
@@ -326,7 +392,7 @@ class StreamBuddies:
             if isinstance(out[k], bool) or not isinstance(out[k], (int, float)) or not math.isfinite(out[k]) or not low <= out[k] <= high:
                 raise ValueError('Fuera de rango: ' + k)
             out[k] = int(out[k])
-        for k in ('enabled', 'bubbles', 'show_names'):
+        for k in ('enabled', 'bubbles', 'show_names', 'show_donor_count', 'donor_count_outline', 'show_commenter_name'):
             if not isinstance(out[k], bool):
                 raise ValueError('Valor inválido: ' + k)
         if out['max_size'] < out['base_size']:
@@ -350,6 +416,23 @@ class StreamBuddies:
             self.settings = self.validate(saved)
         except (ValueError, TypeError):
             self.settings = dict(DEFAULTS)
+
+    def tts_name_mode(self):
+        try:
+            stored = self.r.archive.settings().get('browser_preferences', {}) if self.r.archive else {}
+            preferences = json.loads(stored.get('tikreader.preferences', '{}')) if isinstance(stored, dict) else {}
+        except (OSError, ValueError, TypeError, sqlite3.Error):
+            preferences = {}
+        if not isinstance(preferences, dict):
+            return 'account'
+        mode = preferences.get('tts-name-mode')
+        if mode in ('account', 'profile', 'both', 'none'):
+            return mode
+        if 'tts-read-name' in preferences or 'tts-use-profile-name' in preferences:
+            if preferences.get('tts-read-name') is False:
+                return 'none'
+            return 'profile' if preferences.get('tts-use-profile-name') else 'account'
+        return 'account'
 
     def snapshot(self):
         with self.r.feed_lock:
@@ -379,17 +462,20 @@ class StreamBuddies:
                     if coins <= 0 and identity not in self.choices:
                         continue
                     comment = comments.get(identity, {})
+                    display_name = ('Participante' if self.r.production.settings['hide_names']
+                                    else str(comment.get('display_name') or ''))
                     members.append(dict(id=hashlib.sha256((session+'\0'+identity).encode()).hexdigest()[:24],
                                         sprite_seed=int(hashlib.sha256(identity.encode()).hexdigest()[:8], 16),
                                         character_id=self.character(session, identity, settings['theme']),
-                                        user=str(user), coins=coins,
+                                        user=str(user), display_name=display_name, coins=coins,
                                         comment=str(comment.get('comment', ''))[:240] if settings['bubbles'] else '',
                                         comment_id=str(comment.get('id', '')) if settings['bubbles'] else ''))
                     if len(members) >= settings['max_friends']:
                         break
             custom = {m['character_id'] for m in members if m['character_id'].startswith('pack:')}
             sheets = [c for _, chars in self.packs.values() for c in chars if c['id'] in custom]
-            return self.r.production.sanitize(dict(settings=settings, session=session, muted=muted, members=members,
+            return self.r.production.sanitize(dict(settings=settings, session=session, muted=muted,
+                                                   tts_name_mode=self.tts_name_mode(), members=members,
                                                    pack_characters=sheets))
 
     def register(self, app):
@@ -452,4 +538,5 @@ class StreamBuddies:
         @app.route('/widget/stream-buddies')
         def stream_buddies_widget():
             with self.r.feed_lock:
-                return render_template('stream_buddies.html', settings=self.settings, characters=self.catalog())
+                return render_template('stream_buddies.html', settings=self.settings,
+                                       characters=self.catalog(), tts_name_mode=self.tts_name_mode())

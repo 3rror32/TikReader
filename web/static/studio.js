@@ -83,7 +83,7 @@ window.Studio = (() => {
     return fallback;
   };
   prefs['tts-name-mode'] = migrateNameMode(prefs);
-  const settings = ['tts-rate','tts-volume','tts-voice','tts-name-mode','tts-auto-greeting','tts-gifts-enabled','tts-greetings-enabled','blocked-words','antispam','no-emoji','alerts-enabled','alert-tone','alert-gift','alert-min','tts-priority','priority-users','tts-max-age','tts-restrict','tts-audience','tts-allowed-users'];
+  const settings = ['tts-rate','tts-volume','tts-voice','tts-name-mode','tts-auto-greeting','tts-gifts-enabled','tts-greetings-enabled','blocked-words','blocked-words-enabled','antispam','no-emoji','alerts-enabled','alert-tone','alert-gift','alert-min','tts-priority','priority-users','tts-max-age','tts-restrict','tts-audience','tts-allowed-users'];
   for (const id of settings) {
     if (prefs[id] !== undefined && $(id)) {
       if ($(id).type === 'checkbox') $(id).checked = prefs[id]; else $(id).value = prefs[id];
@@ -108,11 +108,13 @@ window.Studio = (() => {
   }
   function accepted(data) {
     if (data.kind && data.kind !== 'comment') return true;
-    const text = `${data.user} ${data.comment}`.toLocaleLowerCase();
-    const blocked = $('blocked-words').value.split(',').map(s=>s.trim().toLocaleLowerCase()).filter(Boolean);
-    return !blocked.some(word=>text.includes(word)) && !($('antispam').checked && data.spam)
+    const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
+    const text = normalize(`${data.user} ${data.comment}`);
+    const search = normalize($('chat-search').value.trim());
+    const blocked = $('blocked-words').value.split(',').map(s=>normalize(s.trim())).filter(Boolean);
+    return !($('blocked-words-enabled').checked && blocked.some(word=>text.includes(word))) && !($('antispam').checked && data.spam)
       && (!$('questions-only').checked || /[?¿]/.test(data.comment))
-      && text.includes($('chat-search').value.trim().toLocaleLowerCase());
+      && text.includes(search);
   }
   function ingest(data, live) {
     ensure(data.session);
@@ -204,6 +206,7 @@ window.Studio = (() => {
     let character=null;try{character=JSON.parse(localStorage.getItem('tikreader.voiceCharacter')||'null');}catch(_){}
     if(character?.engine==='kokoro'){renderKokoro(item,generation,character);return;}
     if(character?.engine==='rvc'&&character.model&&localStorage.getItem('tikreader.rvcResourceConsent')==='true'){renderLocal(item,generation,character);return;}
+    if(character?.engine==='google_translate'){renderGoogle(item,generation,character);return;}
     speakBrowser(item,generation,character);
   }
   function finishVoice(item,generation){if(generation!==epoch)return;nativePlayback=null;voiceNote('Motor de voz terminó la lectura',item.text);active=false;currentItem=null;currentUtterance=null;localPlayback=null;drain();updateVoice();}
@@ -254,6 +257,7 @@ window.Studio = (() => {
     }
   }
   async function renderLocal(item,generation,character){active=true;voiceNote('Generando voz con RVC local',item.text);updateVoice();try{const response=await fetch('/voice-models/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:item.text,model:character.model,pitch:character.pitch||0}),signal:AbortSignal.timeout(120000)});if(!response.ok)throw Error();const url=URL.createObjectURL(await response.blob());if(generation!==epoch){URL.revokeObjectURL(url);return;}localPlayback=new Audio(url);localPlayback.volume=Number($('tts-volume').value);localPlayback.onended=()=>{URL.revokeObjectURL(url);finishVoice(item,generation);};localPlayback.onerror=()=>{URL.revokeObjectURL(url);voiceNote('RVC falló; lectura omitida (solo GPU)',item.text);audioNotice('RVC no pudo reproducir el audio. No se usó una voz alternativa.');finishVoice(item,generation);};if(!paused&&!holds.size&&!productionMuted)await localPlayback.play();}catch(_){if(generation!==epoch)return;voiceNote('RVC no disponible; lectura omitida (solo GPU)',item.text);audioNotice('RVC requiere GPU CUDA. Lectura omitida; no se usó una voz alternativa.');finishVoice(item,generation);}}
+  async function renderGoogle(item,generation,character){active=true;voiceNote('Solicitando voz a Google Translate',item.text);updateVoice();let url=null;try{const response=await fetch('/google-tts/render',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:item.text.slice(0,400),language:character.language||'es'}),signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error();url=URL.createObjectURL(await response.blob());if(generation!==epoch){URL.revokeObjectURL(url);return;}localPlayback=new Audio(url);localPlayback.volume=Number($('tts-volume').value);localPlayback.onended=()=>{URL.revokeObjectURL(url);finishVoice(item,generation);};localPlayback.onerror=()=>{URL.revokeObjectURL(url);if(generation===epoch){audioNotice('No se pudo reproducir Google Translate. Lectura omitida.');finishVoice(item,generation);}};if(!paused&&!holds.size&&!productionMuted)await localPlayback.play();}catch(_){if(url)URL.revokeObjectURL(url);if(generation===epoch){voiceNote('Google Translate no disponible; lectura omitida',item.text);audioNotice('Google Translate no está disponible. No se cambió de voz.');finishVoice(item,generation);}}}
   function skip() { if(currentItem)voiceNote('Lectura saltada manualmente',currentItem.text);currentItem=null;epoch++; if(!voicePreview)cancelSystemVoice();localPlayback?.pause();localPlayback=null; active=false;drain();updateVoice(); }
   function pause() { paused=!paused;if(paused){if(!voicePreview)pauseSystemVoice();localPlayback?.pause();}else if(!holds.size && !productionMuted){resumeSystemVoice();localPlayback?.play().catch(()=>{});drain();} $('tts-pause').textContent=paused?'Continuar voz':'Pausar voz';updateVoice(); }
   function voices() {

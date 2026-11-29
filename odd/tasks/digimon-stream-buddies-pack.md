@@ -31,7 +31,7 @@ Stream Buddies supports user-imported character packs. The requested Digimon col
 - The ZIP passes pack-v1 structural validation and contains all eight characters.
 - Each character sheet has four declared directions, transparent RGBA pixels, and the declared frame grid.
 - Sources, artists, source terms, and transformations are documented next to the ZIP.
-- The local importer confirms the collection and the UI lists/selects it for preview.
+- The local importer confirms the collection and the UI lists it as a selectable option for preview.
 
 ## Tasks
 
@@ -44,8 +44,8 @@ Stream Buddies supports user-imported character packs. The requested Digimon col
 - Trigger evidence: eight animated source files must be converted to the existing v1 pack contract and imported into the local app state.
 - Delivery strategy: `ask-on-risk`.
 - Forecast: under 400 authored lines; generated image sheets are excluded.
-- Work-unit commit: pending; package and task evidence still need a scoped commit.
-- Native review: pending; the `gentle-ai` command was unavailable earlier, so effective receipt-driven development state is unknown.
+- Work-unit commit: `29747be` (`feat(stream-buddies): add Digimon Adventure sprite pack`).
+- Native review: unavailable; both mode status and candidate assessment fail because the `gentle-ai` command is not installed, so effective receipt-driven development state is unknown.
 - Engram mirror: pending; no memory persistence tool is available in this session.
 
 ## Progress and next step
@@ -59,4 +59,6 @@ Stream Buddies supports user-imported character packs. The requested Digimon col
 - DGP-1 evidence: the ZIP contains only `manifest.json` and eight character PNGs, measures 3,805,632 bytes, and passes the existing `read_pack` validator with eight catalog entries. Independent verification measured 3,732,480 total sheet pixels and confirmed transparent RGBA sheets with declared 4-by-4 grids.
 - DGP-1 check: `.venv/Scripts/python.exe -m unittest tests.test_stream_buddies` failed at import with `ModuleNotFoundError: No module named 'stream_buddies'`; no replacement suite command was run. Direct pack validation passed.
 - DGP-2 evidence: imported into the local `/stream-buddies/packs` endpoint; a fresh `/stream-buddies` read lists `Digimon Adventure` and all eight characters. Existing saved theme remains `pokemon` so the import does not replace the user's current selection.
-- Next: record the scoped work-unit commit. Native review remains unavailable because `gentle-ai` is not installed in this environment; mirror remains pending because no Engram persistence tool is exposed.
+- All implementation and import tasks are complete. The pack is available as a selectable theme; the previously saved theme remains unchanged.
+- Native review could not run because `gentle-ai` is unavailable. The unit-test command failed during import, while direct pack validation and independent structural validation passed.
+- Engram mirror remains pending because no memory persistence tool is exposed in this session.

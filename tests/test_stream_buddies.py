@@ -217,6 +217,20 @@ class BuddiesTests(unittest.TestCase):
                         self.assertGreaterEqual(box[0], 4, f'{kind} {index} lacks a left margin')
                         self.assertLessEqual(box[2], 124, f'{kind} {index} lacks a right margin')
 
+    def test_every_builtin_pokemon_has_walk_assets_and_metadata(self):
+        root = Path(__file__).resolve().parent.parent / 'assets' / 'sprites' / 'walk-v3'
+        pokemon = [character for character in self.buddies.catalog() if character['theme'] == 'pokemon']
+        self.assertEqual(len(pokemon), 154)
+        self.assertEqual(sum('static_sprite' in character for character in pokemon), 138)
+        metadata_source = (root.parent.parent.parent / 'web' / 'static' / 'buddies_walk_metadata.js').read_text(encoding='utf-8')
+        metadata = json.loads(metadata_source.split('=', 1)[1].strip().removesuffix(';'))
+        for character in pokemon:
+            with self.subTest(pokemon=character['id']):
+                self.assertNotIn('static_sprite', character)
+                self.assertIn(character['id'], metadata)
+                self.assertTrue((root / f"{character['id']}.png").is_file())
+                self.assertTrue((root / f"{character['id']}-idle.png").is_file())
+
     def test_scene_emergency_disabled_and_session_reset(self):
         old=self.buddies.snapshot()['members'][0]['id']
         self.r.feed_session='two'

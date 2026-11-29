@@ -158,7 +158,7 @@ def build():
                         *(['-c', str(ROOT / 'packaging/requirements-win64.lock.txt')] if (ROOT / 'packaging/requirements-win64.lock.txt').exists() else []),
                         'pip==25.3'], check=True)
         dependency_marker.write_text(dependency_fingerprint, encoding='ascii')
-    for name in ('app', 'web', 'assets/icons', 'assets/sprites'):
+    for name in ('app', 'web', 'assets/icons', 'assets/sprites', 'assets/sprite-packs'):
         shutil.copytree(ROOT / name, PAYLOAD / name, dirs_exist_ok=True,
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '*.log'))
     copy_speech_model()

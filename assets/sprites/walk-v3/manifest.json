@@ -786,5 +786,2375 @@
     "stride": 0.2,
     "authored": true,
     "legs": 2
+  },
+  "pokemon-ivysaur": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-venusaur": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      16,
+      8,
+      16
+    ]
+  },
+  "pokemon-charmeleon": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-wartortle": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-blastoise": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      14,
+      8,
+      14
+    ]
+  },
+  "pokemon-caterpie": {
+    "frames": 3,
+    "stride": 0.115,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      10,
+      10
+    ]
+  },
+  "pokemon-metapod": {
+    "frames": 10,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      4,
+      2,
+      2,
+      2,
+      2,
+      4,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "pokemon-butterfree": {
+    "frames": 12,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-weedle": {
+    "frames": 3,
+    "stride": 0.115,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8
+    ]
+  },
+  "pokemon-kakuna": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      4,
+      4,
+      4,
+      10
+    ]
+  },
+  "pokemon-beedrill": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "pokemon-pidgey": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "pokemon-pidgeotto": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      10,
+      6,
+      10
+    ]
+  },
+  "pokemon-pidgeot": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-rattata": {
+    "frames": 7,
+    "stride": 0.215,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "pokemon-raticate": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      4,
+      6,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "pokemon-spearow": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "pokemon-fearow": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      4,
+      5,
+      6,
+      4,
+      5,
+      6
+    ]
+  },
+  "pokemon-ekans": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-arbok": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      6,
+      8,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-raichu": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-sandshrew": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      10,
+      6,
+      10
+    ]
+  },
+  "pokemon-sandslash": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-nidoran-f": {
+    "frames": 7,
+    "stride": 0.215,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ]
+  },
+  "pokemon-nidorina": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      8,
+      6,
+      8
+    ]
+  },
+  "pokemon-nidoqueen": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-nidoran-m": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      6,
+      5,
+      6,
+      6,
+      4
+    ]
+  },
+  "pokemon-nidorino": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      12,
+      6,
+      12
+    ]
+  },
+  "pokemon-nidoking": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      14,
+      8,
+      14
+    ]
+  },
+  "pokemon-clefairy": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      4,
+      8,
+      4,
+      8,
+      4,
+      8,
+      4
+    ]
+  },
+  "pokemon-clefable": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      6,
+      6,
+      6,
+      8,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-ninetales": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-wigglytuff": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-zubat": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "idle_hover": true,
+    "durations": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-golbat": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "idle_hover": true,
+    "durations": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-oddish": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      4,
+      8,
+      6,
+      8,
+      4,
+      8,
+      6
+    ]
+  },
+  "pokemon-gloom": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      8,
+      6,
+      8
+    ]
+  },
+  "pokemon-vileplume": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-paras": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      8,
+      6,
+      8
+    ]
+  },
+  "pokemon-parasect": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-venonat": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      6,
+      6,
+      6,
+      8
+    ]
+  },
+  "pokemon-venomoth": {
+    "frames": 12,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-diglett": {
+    "frames": 3,
+    "stride": 0.115,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-dugtrio": {
+    "frames": 3,
+    "stride": 0.115,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-meowth": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      10,
+      6,
+      10
+    ]
+  },
+  "pokemon-persian": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-golduck": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-mankey": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      4,
+      4,
+      4,
+      8,
+      4,
+      4,
+      4
+    ]
+  },
+  "pokemon-primeape": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      8,
+      6,
+      8
+    ]
+  },
+  "pokemon-growlithe": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      8,
+      6,
+      8
+    ]
+  },
+  "pokemon-arcanine": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-poliwag": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-poliwhirl": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-poliwrath": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-abra": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10,
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-kadabra": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-alakazam": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-machop": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-machoke": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-machamp": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-bellsprout": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-weepinbell": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-victreebel": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      8,
+      6,
+      8
+    ]
+  },
+  "pokemon-tentacool": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-tentacruel": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-geodude": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-graveler": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      10,
+      6,
+      10
+    ]
+  },
+  "pokemon-golem": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-ponyta": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-rapidash": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-slowpoke": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-slowbro": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-magnemite": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "idle_hover": true,
+    "durations": [
+      8,
+      6,
+      6,
+      8,
+      6,
+      6
+    ]
+  },
+  "pokemon-magneton": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "idle_hover": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-farfetchd": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      12,
+      6,
+      12
+    ]
+  },
+  "pokemon-doduo": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-dodrio": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-seel": {
+    "frames": 7,
+    "stride": 0.215,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      6,
+      8,
+      10,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-dewgong": {
+    "frames": 7,
+    "stride": 0.215,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      6,
+      6,
+      6,
+      10,
+      8,
+      8
+    ]
+  },
+  "pokemon-grimer": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-muk": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      8,
+      6,
+      10,
+      8
+    ]
+  },
+  "pokemon-shellder": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      6,
+      10,
+      10,
+      6,
+      10
+    ]
+  },
+  "pokemon-cloyster": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      10,
+      8,
+      8
+    ]
+  },
+  "pokemon-gastly": {
+    "frames": 12,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "idle_hover": true,
+    "durations": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-haunter": {
+    "frames": 10,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "idle_hover": true,
+    "durations": [
+      6,
+      6,
+      6,
+      10,
+      6,
+      6,
+      6,
+      6,
+      10,
+      6
+    ]
+  },
+  "pokemon-onix": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      14,
+      10,
+      14
+    ]
+  },
+  "pokemon-drowzee": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-hypno": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-krabby": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-kingler": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-voltorb": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      6,
+      10,
+      4,
+      4,
+      4,
+      6,
+      8
+    ]
+  },
+  "pokemon-electrode": {
+    "frames": 7,
+    "stride": 0.215,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      4,
+      4,
+      6,
+      8,
+      6,
+      4,
+      10
+    ]
+  },
+  "pokemon-exeggcute": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      8,
+      6,
+      8
+    ]
+  },
+  "pokemon-exeggutor": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-cubone": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-marowak": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-hitmonlee": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      12,
+      10,
+      12
+    ]
+  },
+  "pokemon-hitmonchan": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-lickitung": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      14,
+      10,
+      14
+    ]
+  },
+  "pokemon-koffing": {
+    "frames": 10,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "idle_hover": true,
+    "durations": [
+      6,
+      6,
+      6,
+      6,
+      8,
+      6,
+      6,
+      6,
+      6,
+      8
+    ]
+  },
+  "pokemon-weezing": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "idle_hover": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-rhyhorn": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-rhydon": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-chansey": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-tangela": {
+    "frames": 6,
+    "stride": 0.19,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-kangaskhan": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      16,
+      10,
+      16,
+      10
+    ]
+  },
+  "pokemon-horsea": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-seadra": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-goldeen": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ]
+  },
+  "pokemon-seaking": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      8,
+      10,
+      8
+    ]
+  },
+  "pokemon-staryu": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-starmie": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-mr-mime": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-scyther": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-jynx": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-electabuzz": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-magmar": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-pinsir": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "pokemon-tauros": {
+    "frames": 7,
+    "stride": 0.215,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-magikarp": {
+    "frames": 7,
+    "stride": 0.215,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      2,
+      4,
+      6,
+      4,
+      2,
+      6
+    ]
+  },
+  "pokemon-gyarados": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      14,
+      10,
+      14
+    ]
+  },
+  "pokemon-lapras": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      12,
+      10,
+      12
+    ]
+  },
+  "pokemon-ditto": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      8,
+      10,
+      8,
+      8
+    ]
+  },
+  "pokemon-vaporeon": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-jolteon": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-flareon": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-porygon": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      10,
+      10,
+      10
+    ]
+  },
+  "pokemon-omanyte": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-omastar": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-kabuto": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-kabutops": {
+    "frames": 8,
+    "stride": 0.24,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      4,
+      8,
+      4,
+      6,
+      4,
+      8,
+      4
+    ]
+  },
+  "pokemon-aerodactyl": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-articuno": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-zapdos": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      6,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-moltres": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      10,
+      8,
+      10
+    ]
+  },
+  "pokemon-dratini": {
+    "frames": 5,
+    "stride": 0.165,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      10,
+      8,
+      8,
+      8,
+      8
+    ]
+  },
+  "pokemon-dragonair": {
+    "frames": 7,
+    "stride": 0.215,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      6,
+      6,
+      8,
+      6,
+      6,
+      6
+    ]
+  },
+  "pokemon-dragonite": {
+    "frames": 4,
+    "stride": 0.14,
+    "anatomy": "sourced-sprite",
+    "authored": true,
+    "source_sheet": true,
+    "durations": [
+      8,
+      12,
+      8,
+      12
+    ]
+  },
+  "marvel-rivals-spider-man": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-iron-man": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-captain-america": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-adam-warlock": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-angela": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-black-cat": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-black-panther": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-black-widow": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-blade": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-cloak-and-dagger": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-cyclops": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-devil-dinosaur": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-doctor-strange": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-elsa-bloodstone": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-emma-frost": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-gambit": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-gorr-the-god-butcher": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-groot": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-hawkeye": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-hela": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-hulk": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-human-torch": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-invisible-woman": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-iron-fist": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-jeff-the-land-shark": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-jubilee": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-loki": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-luna-snow": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-magik": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-mantis": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-mister-fantastic": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-moon-knight": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-namor": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-nightcrawler": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-peni-parker": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-phoenix": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-psylocke": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-rocket-raccoon": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-rogue": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-scarlet-witch": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-squirrel-girl": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-star-lord": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-storm": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-the-hood": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-the-punisher": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-thor": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-ultron": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-venom": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-white-fox": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-winter-soldier": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-wolverine": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  }  ,"marvel-rivals-the-thing": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-deadpool": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
+  },
+  "marvel-rivals-magneto": {
+    "frames": 4,
+    "stride": 0.2,
+    "anatomy": "biped",
+    "legs": 2,
+    "authored": true,
+    "walking_only": true
   }
 }

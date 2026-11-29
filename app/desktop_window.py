@@ -429,6 +429,7 @@ class MainWindow(QMainWindow):
         self.web_profile = QWebEngineProfile("TikReader", self)
         self.web_profile.setPersistentStoragePath(str(web_data / "storage"))
         self.web_profile.setCachePath(str(web_data / "cache"))
+        self.web_profile.setHttpCacheType(QWebEngineProfile.HttpCacheType.MemoryHttpCache)
         self.web_profile.setPersistentCookiesPolicy(QWebEngineProfile.PersistentCookiesPolicy.AllowPersistentCookies)
         self.web_profile.downloadRequested.connect(self.download_requested)
 

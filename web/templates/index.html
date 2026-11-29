@@ -662,7 +662,7 @@
   <link rel="stylesheet" href="/static/voice_structure.css?v=chat-organized-6">
   <link rel="stylesheet" href="/static/chat_extras.css">
   <link rel="stylesheet" href="/static/voice_ripples.css">
-  <link rel="stylesheet" href="/static/overlay_gallery.css?v=point-drop-6">
+  <link rel="stylesheet" href="/static/overlay_gallery.css?v=overlay-loading-1">
   <link rel="stylesheet" href="/static/live_games.css?v=unified-timer-1">
   <link rel="stylesheet" href="/static/alerts.css?v=20261002-readiness-audio">
   <link rel="stylesheet" href="/static/skins.css?v=desktop-zoom-1">
@@ -886,9 +886,7 @@
       <p>En modo seguidores se omiten los usuarios cuyo estado TikTok no informa; el chat sigue mostrando a todos.</p>
       <div class="voice-active-card">
         <span>Voz seleccionada</span><strong id="voice-current-character">Padre animado</strong>
-        <label class="voice-ai-quick" for="voice-ai-quick-select"><span>Lectura por IA</span><select id="voice-ai-quick-select" aria-describedby="voice-ai-quick-help" disabled><option value="">Cargando voces IA…</option></select></label>
-        <small id="voice-ai-quick-help">Homero usa el modelo local y la GPU de esta computadora.</small>
-        <div class="voice-active-actions"><button id="tts-test" type="button">Probar voz</button><button id="open-voice-setup" type="button">Cambiar voz</button></div>
+        <div class="voice-active-actions"><button id="tts-test" type="button">Probar voz</button><button id="open-voice-setup" type="button">Elegir voz</button></div>
       </div>
       <input id="tts-rate" type="hidden" value="1">
       <button id="tts-pause" type="button" hidden>Pausar voz</button><button id="tts-skip" type="button" hidden>Saltar</button>
@@ -899,7 +897,8 @@
       <p>Se omiten lecturas demasiado antiguas. La preferencia de activación se recuerda; al abrir se solicita un clic para reactivar el audio.</p>
       <section data-view-mount="filters" class="studio-pane">
       <h2>Filtros locales</h2>
-      <label>Palabras bloqueadas <input id="blocked-words" placeholder="Separadas por comas"></label>
+      <label><input id="blocked-words-enabled" type="checkbox" checked> Activar filtro de palabras</label>
+      <label>Palabras bloqueadas <textarea id="blocked-words" rows="8" cols="80" style="width: min(100%, 56rem); min-height: 11rem; resize: vertical;" placeholder="Separadas por comas">puta, puto, putas, putos, putita, putito, putitas, putitos, mierda, mierdas, pendejo, pendeja, pendejos, pendejas, cabron, cabrón, cabrona, cabrones, cabronas, verga, vergas, chingar, chinga, chingas, chingada, chingado, chingados, chingadas, joder, jode, jodido, jodida, coño, culero, culera, culeros, culeras, marica, maricas, maricon, maricón, maricones, hijueputa, hijueputas, gonorrea, gonorreas, fuck, fucking, fucked, shit, bitch, bitches, asshole, assholes, cunt, dick, bastard, bastards, slut, sluts, whore, whores</textarea></label>
       <label><input id="antispam" type="checkbox" checked> Ocultar repetidos del mismo usuario (10 s)</label>
       <label><input id="no-emoji" type="checkbox" checked> No leer emojis</label>
       <p>Estos filtros afectan esta pantalla y la voz; no moderan la cuenta de TikTok.</p>
@@ -1024,7 +1023,7 @@
     </div>
     <section id="overlay-editor" class="overlay-editor" aria-labelledby="overlay-preview-name" hidden>
       <button id="overlay-back" class="overlay-back" type="button">← Volver a los overlays</button>
-      <div class="overlay-editor-heading"><div><span>CONFIGURACIÓN EN LÍNEA</span><h3 id="overlay-preview-name">Meta de likes</h3></div><p>Los cambios de la vista previa no llegan al programa de streaming hasta que los guardes.</p></div>
+      <div class="overlay-editor-heading"><div><span>CONFIGURACIÓN EN LÍNEA</span><h3 id="overlay-preview-name"><span class="overlay-preview-title">Meta de likes</span><span id="overlay-settings-loading" class="overlay-settings-spinner" aria-hidden="true" hidden></span></h3><span id="overlay-settings-loading-status" class="overlay-sr-only" role="status" aria-live="polite"></span></div><p>Los cambios de la vista previa no llegan al programa de streaming hasta que los guardes.</p></div>
       <div class="overlay-workbench">
         <div class="overlay-stage" aria-label="Vista previa del overlay">
           <div class="overlay-stage-bar"><span><i></i> ESCENA DE PRUEBA</span><b>16:9 · ZONA SEGURA</b></div>
@@ -1032,7 +1031,6 @@
           <div class="overlay-screen"><div class="overlay-safe-area" aria-hidden="true"></div><iframe id="overlay-preview" title="Vista previa con datos de ejemplo" sandbox="allow-scripts allow-same-origin"></iframe></div>
           <div class="overlay-actions"><a id="overlay-open" target="_blank" rel="noopener">Pantalla completa</a><button id="overlay-test-event" type="button">Repetir</button><button id="overlay-copy" type="button">Copiar URL</button></div>
           <code id="overlay-selected-url"></code>
-          <p id="overlay-source-resolution" class="overlay-source-resolution"></p>
         </div>
         <form id="overlay-style-form" class="overlay-style-form"><div id="overlay-style-controls"></div><div class="overlay-savebar"><button id="overlay-reset" type="button">Restaurar</button><button id="overlay-save" type="submit">Guardar estilo</button></div></form>
       </div>
@@ -1066,7 +1064,6 @@
           <div class="custom-overlay-screen"><iframe id="custom-overlay-preview" title="Vista previa del overlay" sandbox="allow-scripts allow-same-origin"></iframe></div>
           <div class="custom-overlay-actions"><button id="custom-overlay-replay" type="button">Probar evento</button><a id="custom-overlay-open" target="_blank" rel="noopener">Abrir overlay</a><button id="custom-overlay-copy" type="button">Copiar URL</button></div>
           <code id="custom-overlay-url"></code>
-          <p id="custom-overlay-resolution"></p>
         </div>
         <form id="custom-overlay-settings" class="custom-overlay-settings">
           <div class="custom-overlay-settings-heading"><div><span>CONTROLES DEL PAQUETE</span><h4>Configuración</h4></div><span id="custom-overlay-events"></span></div>
@@ -1135,7 +1132,7 @@
     <div class="settings-heading">
       <span>VOZ Y LECTURA</span>
       <h2 id="voice-setup-title">Configurar voz</h2>
-      <p>Elige el origen y la voz que quieres usar para leer.</p>
+      <p>Elige el origen, selecciona o configura la voz, escucha una prueba y guárdala para aplicarla.</p>
     </div>
     <div class="voice-setup-grid">
       <div class="voice-setup-main">
@@ -1143,6 +1140,7 @@
           <legend>Origen de la voz</legend>
           <label class="voice-source-card"><input type="radio" name="custom-voice-source" value="kokoro"><span class="voice-source-icon" aria-hidden="true">VOZ</span><span><b>Voces locales Kokoro</b><small>Voces por idioma · sin conexión · sin efectos</small></span><em>CPU</em></label>
           <label class="voice-source-card selected"><input type="radio" name="custom-voice-source" value="browser" checked><span class="voice-source-icon" aria-hidden="true">PC</span><span><b>Voces de este equipo</b><small>Lista para usar · no envía comentarios a Internet</small></span><em>Disponible</em></label>
+          <label class="voice-source-card"><input type="radio" name="custom-voice-source" value="google"><span class="voice-source-icon" aria-hidden="true">G</span><span><b>Google Translate</b><small>Voz en línea sin credenciales ni facturación</small></span><em>Internet</em></label>
           <label class="voice-source-card"><input type="radio" name="custom-voice-source" value="local"><span class="voice-source-icon" aria-hidden="true">AI</span><span><b>Voz IA RVC</b><small>Usa el modelo RVC instalado en esta PC</small></span><em>Mayor consumo</em></label>
         </fieldset>
         <div id="voice-kokoro-fields" class="voice-config-fields" hidden>
@@ -1157,8 +1155,17 @@
           <p>Elige una de las voces instaladas en Windows. TikReader la usa directamente, sin cambiar su tono ni velocidad.</p>
           <div class="voice-base-settings"><label for="tts-voice">Voz instalada</label><select id="tts-voice" aria-label="Voz instalada del equipo"></select><p id="custom-voice-count" role="status">Buscando voces instaladas…</p></div>
         </div>
+        <div id="voice-google-fields" class="voice-config-fields" hidden>
+          <h3>Google Translate</h3>
+          <label for="voice-google-language">Idioma</label><select id="voice-google-language"><option value="es">Español</option><option value="en">Inglés</option><option value="pt">Portugués</option><option value="fr">Francés</option><option value="de">Alemán</option><option value="it">Italiano</option><option value="ja">Japonés</option><option value="ko">Coreano</option><option value="zh-CN">Chino simplificado</option><option value="hi">Hindi</option><option value="id">Indonesio</option><option value="ru">Ruso</option><option value="ar">Árabe</option></select>
+          <p>El texto se envía al endpoint público de Google Translate. Es una integración no oficial y puede cambiar, limitar solicitudes o dejar de estar disponible.</p>
+        </div>
         <div id="voice-local-fields" class="voice-config-fields" hidden>
           <div class="voice-local-heading"><div><strong>Modelo RVC local</strong><p>Elige el modelo y prepara la voz antes de transmitir.</p></div><span id="voice-local-badge">Comprobando…</span></div>
+          <details class="voice-requirements"><summary>Acceso rápido · aplica la voz al instante</summary>
+            <label class="voice-ai-quick" for="voice-ai-quick-select"><span>Elegir modelo RVC</span><select id="voice-ai-quick-select" aria-describedby="voice-ai-quick-help" disabled><option value="">Cargando voces IA…</option></select></label>
+            <small id="voice-ai-quick-help">Al elegir un modelo se aplica de inmediato, sin pasar por la prueba ni por Guardar.</small>
+          </details>
           <div class="voice-model-selection"><label for="voice-local-model">Modelo instalado</label><select id="voice-local-model"><option value="">Cargando modelos…</option></select><p id="voice-local-status" role="status">Comprobando los modelos instalados…</p></div>
           <section class="voice-gpu-settings" aria-labelledby="voice-preparation-title">
             <h4 id="voice-preparation-title">Preparación de la voz</h4>
@@ -1280,13 +1287,13 @@
 <script src="/static/overlay_animation_defaults.js?v=portrait-cannon-1"></script>
 <script src="/static/overlay_canvas_controls.js?v=point-drop-6"></script>
 <script src="/static/overlay_animation_controls.js?v=portrait-cannon-1"></script>
-<script src="/static/stream_buddies_controls.js?v=5"></script>
+<script src="/static/stream_buddies_controls.js?v=7"></script>
 <script src="/static/seasonal_controls.js?v=fog-controls-1"></script>
 <script src="/static/emoji_controls.js?v=2"></script>
 <script src="/static/user_info_controls.js?v=2"></script>
 <script src="/static/voice_ripple_renderer.js"></script>
 <script src="/static/voice_ripples.js"></script>
-<script src="/static/overlay_gallery.js?v=webcam-custom-1"></script>
+<script src="/static/overlay_gallery.js?v=overlay-loading-1"></script>
 <script src="/static/custom_overlays.js?v=1"></script>
 {% include 'production.html' %}
 <section class="studio-pane" data-section="subathon" hidden>

@@ -71,7 +71,7 @@ window.CreatorTools = (() => {
     label.append(text + ' ', input);
     byId('subathon-increments').append(label);
   }
-  byId('subathon-url').value = window.overlayUrl?.('/widget/subathon') || location.origin + '/widget/subathon';
+  byId('subathon-url').value = window.overlayUrl('/widget/subathon');
   byId('subathon-url').onclick = event => event.target.select();
 
   async function response(path, options = {}) {
