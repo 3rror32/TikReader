@@ -11,7 +11,7 @@ window.BuddiesControls=(()=>{
  function layout(){
   OverlayCanvas.apply(inputs.canvas_format.value);
  }
- field('theme','Colección','select',[['mascotas','Mascotas · 10 distintos'],['dinosaurios','Dinosaurios · 10 distintos'],['goblins','Goblins · 10 distintos'],['cyborgs','Robots · 10 distintos'],['elfos','Elfos · 10 distintos'],['monstruos','Monstruos · 10 distintos'],['chibis','Personas chibi · 10 distintos'],['fantasia','Dragones · 10 distintos'],['pokemon','Pokémon · 16 distintos'],['anime','Anime · 11 distintos'],['marvel_rivals','Marvel Rivals · 3 distintos']]);
+ field('theme','Colección','select',[['mascotas','Mascotas'],['dinosaurios','Dinosaurios'],['goblins','Goblins'],['cyborgs','Robots'],['elfos','Elfos'],['monstruos','Monstruos'],['chibis','Personas chibi'],['fantasia','Dragones'],['pokemon','Pokémon'],['anime','Anime'],['marvel_rivals','Marvel Rivals']]);
  const donorCount=field('max_friends','Máximo de donadores','number');donorCount.min=1;donorCount.max=50;donorCount.required=true;
  group('Colecciones importadas');
  const fileLabel=document.createElement('label'),file=document.createElement('input');
@@ -37,7 +37,7 @@ window.BuddiesControls=(()=>{
   for(const option of [...inputs.theme.options])if(option.value.startsWith('pack:'))option.remove();
   packs=data.packs||[];
   for(const pack of packs){
-   const option=document.createElement('option');option.value=pack.theme;option.textContent=(pack.id==='marvel-rivals'?'Marvel Rivals · Paquete':pack.name)+' · '+pack.count;inputs.theme.append(option);
+   const option=document.createElement('option');option.value=pack.theme;option.textContent=pack.name;inputs.theme.append(option);
   }
  }
  async function changePack(deleting){
