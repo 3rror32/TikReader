@@ -26,9 +26,10 @@ Stream Buddies currently lets eligible donors select a Pokémon with `!pokemon <
 ## Progress and verification
 
 - Status: implemented.
+- Work-unit commit: `a70cbe3` (`feat(stream-buddies): add Marvel Rivals chat selection`).
 - Verification evidence: `app/server.py` invokes the Marvel selection handler only for normalized TikTok identities, alongside the existing Pokémon selection call. `app/stream_buddies.py` accepts `!marvel <name>`, checks the existing donor set, resolves names against `MARVEL_RIVALS` after case and punctuation normalization, then updates and persists the identity's current choice. Structural readback confirmed invalid commands/names and ineligible handles return without changing the choice; the existing session reset and room persistence paths remain in use. Automated tests were not run under the task instruction.
 - Engram mirror: pending because Engram tools are unavailable in this session.
 
 ## Next step
 
-Parent should review the diff and handle repository-level delivery decisions.
+Engram mirror remains pending until its tools are available.
