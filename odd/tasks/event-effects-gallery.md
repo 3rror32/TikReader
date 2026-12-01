@@ -14,6 +14,7 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - Move Pixel FX and the relevant event-reaction overlays into the Efectos destination without changing their behavior.
 - Add three original, transient effects: gift surprise (gift), like burst (like), and goal celebration (goal).
 - Make each effect previewable with sample data from the private catalog preview; preview must not dispatch a LIVE event.
+- Repeat catalog samples after each preview finishes so the effect cards stay animated; do not alter LIVE event timing.
 - Use expressive squash-and-stretch, bounce, lighting, and particles; do not depend on character art.
 - Respect reduced-motion settings and existing overlay lifecycle cleanup.
 - Do not fetch or push remote refs.
@@ -31,6 +32,11 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
   - Authorized scope: `app/overlay_animations.py`, `web/static/overlay_animation_controls.js`, `web/static/overlay_animation_defaults.js`, `web/static/overlay_animation_renderer.js`, `web/static/overlay_animation_widget.js`, `web/static/overlay_animations.css`, `tests/test_overlay_animations.py`, `tests/test_animation_preview.cjs`.
   - Acceptance: all three effects appear in Efectos, map to gift/like/goal, render in private previews, and preserve reduced-motion and cleanup behavior.
   - Checks: focused backend and preview checks, ensure goal particles start inside the viewport, then inspect the private preview in the app.
+- [x] EFG-3 Keep event-effect catalog cards animated with automatic private preview replay.
+  - Route: delegated direct; the preview lifecycle and its focused deterministic test both change.
+  - Authorized scope: `web/static/overlay_animation_widget.js`, `tests/test_animation_preview.cjs`, and this task document.
+  - Acceptance: catalog samples replay after the current animation completes, never overlap, stop with the iframe lifecycle, and never poll or dispatch LIVE events; ordinary LIVE overlays remain event-triggered.
+  - Checks: test replay and non-overlap behavior, run `node tests/test_animation_preview.cjs`, and run `git diff --check`.
 
 ## Progress and verification
 
@@ -40,6 +46,10 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - EFG-2 verification follow-up: the independent verifier found goal celebration particles inherited `top:100%`, leaving the falling effect below the viewport. The CSS now starts them at `top:-15%`, matching the existing goal particle trajectory. The focused preview test passed again after the correction.
 - EFG-2 checks: `python -m unittest discover -s tests -p "test_overlay_animations.py" -v` passed (37 tests) with `$env:PYTHONPATH='app;tests'`; `node tests/test_animation_preview.cjs` passed (12/12) after the correction; `git diff --check` passed. A visual screenshot was not available: the existing TikReader window was minimized and the browser access host was unavailable, so no second runtime was started.
 - EFG-2 work-unit commit: `d1ab980` (`feat(overlays): add expressive event effects`).
+- User approved EFG-3: repeat sample previews automatically every few seconds while preserving event-triggered LIVE behavior.
+- EFG-3 complete: catalog previews now replay the sample 2.2 seconds after the current effect finishes. The queue stays serial, pagehide cancels the current render and clears the replay timer, and catalog mode does not create polling intervals or fetch LIVE events. Non-catalog previews retain their existing behavior.
+- EFG-3 test-first evidence: the new deterministic timer test failed before implementation because no replay timer was scheduled after completion. `node tests/test_animation_preview.cjs` passed after implementation (13/13); `git diff --check` passed.
+- EFG-3 work-unit commit: pending.
 - Test-first applies if the existing preview tests can express the new effects without adding unrelated harnesses.
 - RDD mode could not be read because the `gentle-ai` CLI is unavailable in this session; it remains untouched.
 - Engram mirror: pending because Engram tools are unavailable in this session.

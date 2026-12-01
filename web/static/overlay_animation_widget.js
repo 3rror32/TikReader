@@ -7,7 +7,27 @@
   let sampleSettings={...window.OverlayAnimationDefaults(key),sound:'none'};
   const demo=sample;
   const submit=()=>{if(key==='pixel-fx'&&!window.PixelFXOverlay){if(previewWaiting)return;previewWaiting=true;pixelFxReady.then(()=>{previewWaiting=false;submit();});return;}const captured={...sampleSettings};const run=()=>OverlayAnimationRenderer.render(root,key,captured,demo,true);run.units=demo.count;queue.submit(run);};
-  if(catalog){if(window.OverlayStudio)submit();else window.addEventListener('tikreader:studio-ready',submit,{once:true});return;}
+  if(catalog){
+   let stopped=false,replayTimer=0,waitingForRuntime=false,waitingForStudio=false;
+   const schedule=()=>{if(!stopped)replayTimer=setTimeout(playSample,2200);};
+   function playSample(){
+    replayTimer=0;
+    if(stopped||queue.stats().active)return;
+    if(key==='pixel-fx'&&!window.PixelFXOverlay){
+     if(!waitingForRuntime){waitingForRuntime=true;pixelFxReady.then(()=>{waitingForRuntime=false;playSample();});}
+     return;
+    }
+    submit();
+    const current=queue.current;
+    if(current?.done)Promise.resolve(current.done).then(schedule,schedule);
+    else schedule();
+   }
+   function stop(){stopped=true;clearTimeout(replayTimer);replayTimer=0;queue.clear();if(waitingForStudio)window.removeEventListener('tikreader:studio-ready',onStudioReady);}
+   function onStudioReady(){waitingForStudio=false;playSample();}
+   window.addEventListener('pagehide',stop,{once:true});
+   if(window.OverlayStudio)playSample();else{waitingForStudio=true;window.addEventListener('tikreader:studio-ready',onStudioReady,{once:true});}
+   return;
+  }
   if(key==='cannon'){
    document.body.classList.add('cannon-preview');const tools=document.createElement('aside');tools.className='cannon-queue-controls';
    const count=document.createElement('span'),retry=document.createElement('button'),pause=document.createElement('button'),clear=document.createElement('button');

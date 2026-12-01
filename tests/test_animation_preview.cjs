@@ -4,24 +4,27 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const EffectQueue = require('../web/static/effect_queue.js');
 
-function setup(effect = 'cannon') {
+function setup(effect = 'cannon', catalog = false, holdRender = false) {
   const buttons = [], renders = [], records = [], rendered = [], listeners = {}, windowListeners = {};
-  let fetchCalls = 0;
+  const timers = new Map(), intervals = [], renderFinishes = [];
+  let fetchCalls = 0, nextTimer = 1, activeRenders = 0, maxActiveRenders = 0;
   const parent = {}, origin = 'http://localhost';
-  const win = {OverlayStudio:{},addEventListener:(name, fn) => {windowListeners[name] = fn;}};
+  const win = {OverlayStudio:{},addEventListener:(name, fn) => {windowListeners[name] = fn;},removeEventListener:name=>{delete windowListeners[name];}};
   const node = () => ({append(){}, setAttribute(){}, style:{}, classList:{add(){}}, querySelector(){return null;}});
   const root = node();
   vm.runInNewContext(fs.readFileSync(require.resolve('../web/static/overlay_animation_defaults.js'), 'utf8')+'\n'+fs.readFileSync(require.resolve('../web/static/overlay_animation_widget.js'), 'utf8'), {
-    EffectQueue, URL, URLSearchParams, location:{search:'?preview=1', origin}, parent,
+    EffectQueue, URL, URLSearchParams, location:{search:`?preview=1${catalog?'&catalog=1':''}`, origin}, parent,
     window:win,
     document:{body:{...node(),dataset:{effect}},getElementById:()=>root,createElement:tag=>{
       const el = node(); if(tag==='button') buttons.push(el); return el;
     }},
-    OverlayAnimationRenderer:{render:(root,key,settings,record,preview)=>{renders.push(settings);records.push(record);rendered.push({key,preview});return {done:Promise.resolve()};}},
+    OverlayAnimationRenderer:{render:(root,key,settings,record,preview)=>{renders.push(settings);records.push(record);rendered.push({key,preview});activeRenders++;maxActiveRenders=Math.max(maxActiveRenders,activeRenders);let resolve;const done=new Promise(r=>resolve=r),finish=()=>{if(activeRenders){activeRenders--;resolve();}};renderFinishes.push(finish);if(!holdRender)finish();return {done,finish,cancel:finish};}},
     fetch:()=>{fetchCalls++;return Promise.reject(new Error('private preview must not fetch LIVE events'));},
-    setInterval(){},
+    setTimeout:(fn,delay)=>{const id=nextTimer++;timers.set(id,{fn,delay});return id;},
+    clearTimeout:id=>timers.delete(id),
+    setInterval:(fn,delay)=>{intervals.push({fn,delay});return intervals.length;},
   });
-  return {buttons, renders, records, rendered, win, fetchCalls:()=>fetchCalls, ready(){win.PixelFXOverlay={};windowListeners['pixelfx:ready']?.();}, message:data=>windowListeners.message({origin,source:parent,data:{type:'animation-preview',...data}})};
+  return {buttons, renders, records, rendered, win, intervals, fetchCalls:()=>fetchCalls, activeRenders:()=>activeRenders, maxActiveRenders:()=>maxActiveRenders, timerDelays:()=>[...timers.values()].map(timer=>timer.delay), fireTimeout(){const [id,timer]=timers.entries().next().value||[];if(!timer)return false;timers.delete(id);timer.fn();return true;}, finishRender(){renderFinishes.at(-1)?.();}, pagehide(){windowListeners.pagehide?.();}, ready(){win.PixelFXOverlay={};windowListeners['pixelfx:ready']?.();}, message:data=>windowListeners.message({origin,source:parent,data:{type:'animation-preview',...data}})};
 }
 
 test('new event effects render sample data in catalog previews without LIVE polling', async () => {
@@ -32,7 +35,7 @@ test('new event effects render sample data in catalog previews without LIVE poll
     assert.match(gallery,new RegExp(`animation-${effect}`));
     assert.match(renderer,new RegExp(`'${effect}':\\{`));
     assert.match(styles,new RegExp(`\\.effect-${effect}\\b`));
-    const s=setup(effect);
+    const s=setup(effect,true);
     await new Promise(setImmediate);
     assert.equal(s.win.OverlayAnimationDefaults(effect).trigger,trigger);
     assert.equal(s.rendered.length,1,effect);
@@ -41,7 +44,28 @@ test('new event effects render sample data in catalog previews without LIVE poll
     assert.equal(s.records[0].gift,'Rosa');
     assert.equal(s.records[0].title,'¡Lo logramos!');
     assert.equal(s.fetchCalls(),0);
+    assert.equal(s.intervals.length,0);
+    s.pagehide();
   }
+});
+
+test('catalog preview replays only after completion and stops with its iframe', async () => {
+  const s=setup('gift-surprise',true,true);
+  await new Promise(setImmediate);
+  assert.equal(s.rendered.length,1);
+  assert.equal(s.intervals.length,0);
+  assert.deepEqual(s.timerDelays(),[]);
+  s.finishRender();
+  await new Promise(setImmediate);
+  assert.deepEqual(s.timerDelays(),[2200]);
+  s.fireTimeout();
+  assert.equal(s.rendered.length,2);
+  assert.equal(s.maxActiveRenders(),1);
+  s.pagehide();
+  await new Promise(setImmediate);
+  assert.equal(s.activeRenders(),0);
+  assert.deepEqual(s.timerDelays(),[]);
+  assert.equal(s.fetchCalls(),0);
 });
 
 test('dedicated Pixel FX preview waits for runtime readiness before replaying', async () => {
