@@ -733,6 +733,7 @@ def publish_comment_payload(payload):
         handle = payload["user"].lstrip('@')
         if payload['platform'] == 'tiktok' and payload.get('identity') == f'tiktok:{handle.casefold()}':
             stream_buddies.choose_pokemon(handle, payload['comment'])
+            stream_buddies.choose_marvel_rivals(handle, payload['comment'])
         state["comment_count"] += 1
         diagnostics["comment"] = time.time()
     if archive:

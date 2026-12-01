@@ -14,7 +14,7 @@ from flask import jsonify, request, render_template
 
 
 
-KINDS = {'energy-ring': 'gift', 'hearts': 'like', 'coins': 'gift', 'welcome': 'follow', 'celebration': 'goal', 'custom': 'gift', 'cannon':'gift', 'fountain':'like', 'vip-runway':'subscribe', 'vip-diamonds':'subscribe', 'vip-hearts':'subscribe'}
+KINDS = {'energy-ring': 'gift', 'hearts': 'like', 'coins': 'gift', 'pixel-fx': 'gift', 'welcome': 'follow', 'celebration': 'goal', 'custom': 'gift', 'cannon':'gift', 'fountain':'like', 'vip-runway':'subscribe', 'vip-diamonds':'subscribe', 'vip-hearts':'subscribe'}
 
 
 
@@ -38,6 +38,8 @@ class OverlayAnimations:
         self.settings['energy-ring'].update(size=80, accent='#647cff', secondary='#bc62ff', tertiary='#35efff', speed=5, glow=65, show_avatar=True, show_name=True)
 
         self.settings['fountain'].update(cooldown=0, color='#ff75b5', position='center', show_avatar=True)
+
+        self.settings['pixel-fx'].update(preset='confetti', color='#ff4a5a', density=46)
 
         self.settings['welcome'].update(message='Bienvenido TikReader')
         for key in ('vip-runway','vip-diamonds','vip-hearts'):
@@ -146,6 +148,17 @@ class OverlayAnimations:
                 if not lo<=out[field]<=hi: raise ValueError('Fuera de rango')
 
             for field in ('show_avatar','show_name'): out[field]=out[field] is True
+
+        if key == 'pixel-fx':
+            import re
+            if out['preset'] not in ('confetti','coin-collect','achievement','custom'):
+                raise ValueError('Efecto PixelFX inválido')
+            if not isinstance(out['color'],str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',out['color']):
+                raise ValueError('Color inválido')
+            out['color']=out['color'].lower()
+            try: out['density']=int(out['density'])
+            except (ValueError,TypeError,OverflowError): raise ValueError('Densidad inválida')
+            if not 1<=out['density']<=100: raise ValueError('Densidad fuera de rango')
 
         if out['trigger'] not in ('like','gift','follow','goal','subscribe','comment'): raise ValueError('Evento inválido')
 

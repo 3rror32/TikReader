@@ -1,4 +1,5 @@
 import io
+from pathlib import Path
 from test_animation_studio import AnimationStudioTests
 from live_counters import LiveCounters
 from overlay_animations import OverlayAnimations
@@ -50,6 +51,46 @@ class OverlayAnimationTests(AnimationStudioTests):
         self.effects.last.clear()
         self.effects.event('gift',{'gift':'Rose','count':3},'gift:3')
         self.assertEqual(len(self.events('coins')),1)
+
+    def test_pixel_fx_is_separate_configurable_and_respects_event_protections(self):
+        self.enable('pixel-fx', preset='confetti', color='#33aaff', density=72, size=60, duration=7,
+                    trigger='gift', gift='Rose', scenes=['talk','pause'])
+        self.runtime.production.settings['scene'] = 'start'
+        self.effects.event('gift', {'gift':'Rose','count':1}, 'rose-start')
+        self.assertEqual(self.events('pixel-fx'), [])
+        self.runtime.production.settings['scene'] = 'talk'
+        self.effects.event('gift', {'gift':'Rose','count':1}, 'rose-live')
+        event=self.events('pixel-fx')[0]
+        self.assertEqual(event['settings']['preset'],'confetti')
+        self.assertEqual(event['settings']['color'],'#33aaff')
+        self.assertEqual(event['settings']['density'],72)
+        self.assertEqual(event['settings']['size'],60)
+        self.assertEqual(event['settings']['duration'],7)
+        for invalid in ({'preset':'missing'}, {'color':'blue'}, {'density':0}, {'density':101}):
+            self.assertEqual(self.client.post('/overlay-animations/pixel-fx',json=invalid).status_code,400)
+        for density in (1,100):
+            self.enable('pixel-fx',density=density)
+            self.assertEqual(self.client.get('/overlay-animations/pixel-fx').get_json()['settings']['density'],density)
+
+    def test_pixel_fx_preview_loads_vendor_only_for_dedicated_overlay(self):
+        serial=self.effects.serial
+        response=self.client.get('/widget/animation-pixel-fx?preview=1')
+        self.assertEqual(response.status_code,200)
+        self.assertIn(b'/static/vendor/pixelfx/runtime.js',response.data)
+        self.assertIn(b'overlay_animation_widget.js',response.data)
+        self.assertLess(response.data.index(b'/static/vendor/pixelfx/runtime.js'),response.data.index(b'/static/build/studio.js'))
+        coins=self.client.get('/widget/animation-coins?preview=1')
+        self.assertNotIn(b'/static/vendor/pixelfx/runtime.js',coins.data)
+        runtime=(Path(__file__).resolve().parents[1]/'web/static/vendor/pixelfx/runtime.js').read_bytes()
+        self.assertIn(b'pixelfx:ready',runtime)
+        self.assertIn(b'prefers-reduced-motion: reduce',runtime)
+        self.assertIn(b'settings.motion === "reduced"',runtime)
+        for preset in (b'confetti',b'coin-collect',b'achievement'):
+            self.assertIn(preset,runtime)
+        widget=(Path(__file__).resolve().parents[1]/'web/static/overlay_animation_widget.js').read_bytes()
+        self.assertIn(b'await pixelFxReady',widget)
+        self.assertIn(b'previewWaiting=true',widget)
+        self.assertEqual(self.effects.serial,serial)
 
     def test_motion_preference_is_persisted_and_delivered(self):
         for motion in ('full','reduced','system'):

@@ -368,6 +368,23 @@ class StreamBuddies:
         self._save_choices()
         return True
 
+    def choose_marvel_rivals(self, public_handle, comment):
+        command = comment.strip().split(maxsplit=1)
+        if len(command) != 2 or command[0].casefold() != '!marvel':
+            return False
+        self._sync_session(str(self.r.feed_session))
+        identity = (public_handle or '').lstrip('@').casefold()
+        if not identity or identity not in self.donors:
+            return False
+        normalize = lambda name: re.sub(r'[^a-z0-9]', '', name.casefold())
+        characters = {normalize(name): f'marvel-rivals-{slug}' for slug, name in MARVEL_RIVALS}
+        character_id = characters.get(normalize(command[1].strip()))
+        if not character_id:
+            return False
+        self.choices[identity] = character_id
+        self._save_choices()
+        return True
+
     def character(self, session, identity, theme):
         """Session-owned shuffle bags shared by every browser source and preview-free."""
         self._sync_session(session)
