@@ -49,7 +49,7 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - User approved EFG-3: repeat sample previews automatically every few seconds while preserving event-triggered LIVE behavior.
 - EFG-3 complete: catalog previews now replay the sample 2.2 seconds after the current effect finishes. The queue stays serial, pagehide cancels the current render and clears the replay timer, and catalog mode does not create polling intervals or fetch LIVE events. Non-catalog previews retain their existing behavior.
 - EFG-3 test-first evidence: the new deterministic timer test failed before implementation because no replay timer was scheduled after completion. `node tests/test_animation_preview.cjs` passed after implementation (13/13); `git diff --check` passed.
-- EFG-3 work-unit commit: pending.
+- EFG-3 work-unit commit: `7376c30` (`fix(overlays): replay catalog effect previews`).
 - Test-first applies if the existing preview tests can express the new effects without adding unrelated harnesses.
 - RDD mode could not be read because the `gentle-ai` CLI is unavailable in this session; it remains untouched.
 - Engram mirror: pending because Engram tools are unavailable in this session.
