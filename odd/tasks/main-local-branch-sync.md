@@ -36,9 +36,9 @@ The initial local branch audit found two unmerged branches. Integrating their co
 - Local branches already merged into `main`: all except the two listed above.
 - Three-way merge previews for both branches reported clean automatic merges; no conflict markers were reported.
 - Remote state was not refreshed; this task uses local refs only.
-- MLS-1: `git merge --no-commit --no-ff experiment/pixelfx-stream-buddies` merged automatically with no conflicts. `git diff --check` passed; structural readback found no unresolved paths. Merge commit: pending.
+- MLS-1: `git merge --no-commit --no-ff experiment/pixelfx-stream-buddies` merged automatically with no conflicts. `git diff --check` passed; structural readback found no unresolved paths. Merge commit: `af6c141` (`feat(overlay): integrate Pixel FX stream buddies`).
 - Engram mirror: pending because Engram tools are unavailable in this session.
 
 ## Next step
 
-Complete the MLS-1 merge commit, then complete MLS-2 on this work branch. Integrating into local `main` is outside this work unit.
+Complete MLS-2 on this work branch. Integrating into local `main` is outside this work unit.
