@@ -29,7 +29,7 @@ The animation gallery lacks a separate pixel art overlay that streamers can laye
 - [x] PF-1 Inspect the fetched PixelFX UI effects and select Confetti, Coin Collect, and Achievement with the minimal required core modules and upstream notices.
 - [x] PF-2 Add a dedicated optional `pixel-fx` animation with existing event protections, transparent rendering, and editable custom options.
 - [x] PF-3 Add gallery selection, controls, and replay/test preview; PixelFX is loaded only by `pixel-fx` and is absent from the existing `coins` animation.
-- [x] PF-4 Add focused regression coverage and run the available checks. Candidate was reviewable; verification reopened for PF-5 and PF-6; both bounded corrections are complete and passed the requested checks. Chain strategy selected: feature-branch-chain; work-unit commit pending.
+- [x] PF-4 Add focused regression coverage and run the available checks. Candidate was reviewable; verification reopened for PF-5 and PF-6; both bounded corrections are complete and passed the requested checks. Chain strategy selected: feature-branch-chain; work-unit commit: `57cb351`.
 - [x] PF-5 Address independent review: make configured duration control PixelFX simulation time and align confetti intensity with the advertised 1-100 range. Verification reopened because review found the simulation stopped at each preset's fixed metadata duration and confetti clamped below the control's lower range.
 - [x] PF-6 Align the Pixel FX browser input minimum with the 1-100 intensity range. RED was reproduced in the preview test, then the conditional min was fixed and all 11 preview tests passed.
 
@@ -58,8 +58,8 @@ The animation gallery lacks a separate pixel art overlay that streamers can laye
 - JavaScript syntax: `node --check` passed for the PixelFX runtime, three selected effects, and changed overlay scripts. After final trailing-newline normalization, `git diff --check` passed; Git emitted only configured LF-to-CRLF normalization warnings. PF-5 and PF-6 focused checks passed after normalization: 36 Python overlay tests, 11 preview CJS tests, and syntax checks for the adjusted runtime, presets, controls, and vendor modules.
 - Test-first: the new API and preview regression cases were observed RED before implementation, then GREEN in the focused check.
 - Engram mirror: pending; no memory tool is available in this session.
-- Verification status: all scoped implementation and review corrections are complete and verified; work-unit commit pending. OBS runtime use has not been exercised. RDD remains unknown because the gentle-ai command was unavailable. The `work-unit-commits` skill file was unavailable after the targeted search; frontend-design was loaded and applied. Engram mirror remains pending because no memory tool is available.
+- Verification status: all scoped implementation and review corrections are complete and verified; work-unit commit `57cb351` is on `experiment/pixelfx-stream-buddies`. OBS runtime use has not been exercised. RDD remains unknown because the gentle-ai command was unavailable. The `work-unit-commits` skill file was unavailable after the targeted search; frontend-design was loaded and applied. Engram mirror remains pending because no memory tool is available.
 
 ## Next step
 
-Create the work-unit commit from this exact candidate under the selected `feature-branch-chain` strategy, then record its identity in this document. Do not push or open a PR.
+Review the committed branch locally. Any future PR slices should follow the selected `feature-branch-chain` strategy; do not push or open a PR without explicit user instruction.
