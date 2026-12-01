@@ -5,7 +5,8 @@ const assert = require('node:assert/strict');
 const EffectQueue = require('../web/static/effect_queue.js');
 
 function setup(effect = 'cannon') {
-  const buttons = [], renders = [], records = [], listeners = {}, windowListeners = {};
+  const buttons = [], renders = [], records = [], rendered = [], listeners = {}, windowListeners = {};
+  let fetchCalls = 0;
   const parent = {}, origin = 'http://localhost';
   const win = {OverlayStudio:{},addEventListener:(name, fn) => {windowListeners[name] = fn;}};
   const node = () => ({append(){}, setAttribute(){}, style:{}, classList:{add(){}}, querySelector(){return null;}});
@@ -16,11 +17,32 @@ function setup(effect = 'cannon') {
     document:{body:{...node(),dataset:{effect}},getElementById:()=>root,createElement:tag=>{
       const el = node(); if(tag==='button') buttons.push(el); return el;
     }},
-    OverlayAnimationRenderer:{render:(root,key,settings,record)=>{renders.push(settings);records.push(record);return {done:Promise.resolve()};}},
+    OverlayAnimationRenderer:{render:(root,key,settings,record,preview)=>{renders.push(settings);records.push(record);rendered.push({key,preview});return {done:Promise.resolve()};}},
+    fetch:()=>{fetchCalls++;return Promise.reject(new Error('private preview must not fetch LIVE events'));},
     setInterval(){},
   });
-  return {buttons, renders, records, win, ready(){win.PixelFXOverlay={};windowListeners['pixelfx:ready']?.();}, message:data=>windowListeners.message({origin,source:parent,data:{type:'animation-preview',...data}})};
+  return {buttons, renders, records, rendered, win, fetchCalls:()=>fetchCalls, ready(){win.PixelFXOverlay={};windowListeners['pixelfx:ready']?.();}, message:data=>windowListeners.message({origin,source:parent,data:{type:'animation-preview',...data}})};
 }
+
+test('new event effects render sample data in catalog previews without LIVE polling', async () => {
+  const renderer=fs.readFileSync(require.resolve('../web/static/overlay_animation_renderer.js'),'utf8');
+  const styles=fs.readFileSync(require.resolve('../web/static/overlay_animations.css'),'utf8');
+  const gallery=fs.readFileSync(require.resolve('../web/static/overlay_gallery.js'),'utf8');
+  for(const [effect,trigger] of [['gift-surprise','gift'],['like-burst','like'],['goal-celebration','goal']]){
+    assert.match(gallery,new RegExp(`animation-${effect}`));
+    assert.match(renderer,new RegExp(`'${effect}':\\{`));
+    assert.match(styles,new RegExp(`\\.effect-${effect}\\b`));
+    const s=setup(effect);
+    await new Promise(setImmediate);
+    assert.equal(s.win.OverlayAnimationDefaults(effect).trigger,trigger);
+    assert.equal(s.rendered.length,1,effect);
+    assert.deepEqual(s.rendered[0],{key:effect,preview:true});
+    assert.equal(s.records[0].user,'TikReader');
+    assert.equal(s.records[0].gift,'Rosa');
+    assert.equal(s.records[0].title,'¡Lo logramos!');
+    assert.equal(s.fetchCalls(),0);
+  }
+});
 
 test('dedicated Pixel FX preview waits for runtime readiness before replaying', async () => {
   const s = setup('pixel-fx');

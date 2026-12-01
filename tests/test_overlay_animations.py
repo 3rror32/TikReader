@@ -21,6 +21,21 @@ class OverlayAnimationTests(AnimationStudioTests):
     def events(self,key):
         return self.client.get('/broadcast/animations/'+key).get_json()['events']
 
+    def test_event_effects_bind_to_gift_like_and_goal_with_private_previews(self):
+        expected={'gift-surprise':'gift','like-burst':'like','goal-celebration':'goal'}
+        for key,trigger in expected.items():
+            with self.subTest(key=key):
+                self.assertEqual(self.effects.settings[key]['trigger'],trigger)
+                self.enable(key)
+                record={'gift':'Rosa','count':3,'goal':'goal-likes','title':'¡Meta completada!'}
+                self.effects.event(trigger,record,key)
+                event=self.events(key)[0]
+                self.assertEqual(event['settings']['trigger'],trigger)
+                serial=self.effects.serial
+                self.assertEqual(self.client.get('/widget/animation-'+key+'?preview=1&catalog=1').status_code,200)
+                self.assertEqual(self.effects.serial,serial)
+        self.assertEqual(self.effects.serial,3)
+
     def test_energy_ring_events_and_configuration(self):
         for trigger in ('gift','follow','comment','like','subscribe'):
             self.enable('energy-ring',trigger=trigger,secondary='#123456',speed=8,glow=0)

@@ -14,7 +14,7 @@ from flask import jsonify, request, render_template
 
 
 
-KINDS = {'energy-ring': 'gift', 'hearts': 'like', 'coins': 'gift', 'pixel-fx': 'gift', 'welcome': 'follow', 'celebration': 'goal', 'custom': 'gift', 'cannon':'gift', 'fountain':'like', 'vip-runway':'subscribe', 'vip-diamonds':'subscribe', 'vip-hearts':'subscribe'}
+KINDS = {'energy-ring': 'gift', 'hearts': 'like', 'coins': 'gift', 'pixel-fx': 'gift', 'welcome': 'follow', 'celebration': 'goal', 'custom': 'gift', 'cannon':'gift', 'fountain':'like', 'vip-runway':'subscribe', 'vip-diamonds':'subscribe', 'vip-hearts':'subscribe', 'gift-surprise':'gift', 'like-burst':'like', 'goal-celebration':'goal'}
 
 
 
@@ -40,6 +40,8 @@ class OverlayAnimations:
         self.settings['fountain'].update(cooldown=0, color='#ff75b5', position='center', show_avatar=True)
 
         self.settings['pixel-fx'].update(preset='confetti', color='#ff4a5a', density=46)
+
+        self.settings['like-burst'].update(cooldown=1)
 
         self.settings['welcome'].update(message='Bienvenido TikReader')
         for key in ('vip-runway','vip-diamonds','vip-hearts'):

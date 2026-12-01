@@ -18,7 +18,19 @@ window.OverlayAnimationRenderer=(()=>{
   const caption=document.createElement('div');caption.className='effect-caption';
   const name=record.user||'Participante';
   const labels={hearts:'¡Gracias por los likes!',coins:'¡Gracias, '+name+'!',welcome:formatMessage(s.message,name),celebration:record.title||'¡Meta completada!'};
-  if(key!=='energy-ring'&&key!=='custom'&&key!=='cannon'&&key!=='pixel-fx'&&!key.startsWith('vip-')){
+  const originalEffects={
+   'gift-surprise':{eyebrow:'REGALO SORPRESA',text:(record.gift||'Regalo')+' · gracias, '+name,shape:'spark'},
+   'like-burst':{eyebrow:'OLA DE LIKES',text:(record.count||1)+' likes · gracias, '+name,shape:'heart'},
+   'goal-celebration':{eyebrow:'META CONSEGUIDA',text:record.title||'¡Lo logramos!',shape:'star'}
+  };
+  if(originalEffects[key]){
+   const design=originalEffects[key],mark=document.createElement('div');mark.className='effect-toy-emblem effect-toy-'+key;
+   mark.append(icon(design.shape));const gleam=document.createElement('i');gleam.className='effect-toy-gleam';mark.append(gleam);
+   const eyebrow=document.createElement('small');eyebrow.textContent=design.eyebrow;
+   const text=document.createElement('span');text.textContent=design.text;
+   caption.append(mark,eyebrow,text);scene.append(caption);
+  }
+  if(key!=='energy-ring'&&key!=='custom'&&key!=='cannon'&&key!=='pixel-fx'&&!key.startsWith('vip-')&&!originalEffects[key]){
    const emblem=document.createElement('div');emblem.className='effect-emblem';emblem.append(icon(key==='hearts'?'heart':'star'));caption.append(emblem);
    const label=document.createElement('small');label.textContent={hearts:'LLUVIA DE CARIÑO',coins:'REGALO RECIBIDO',welcome:'NUEVO SEGUIDOR',celebration:'OBJETIVO CONSEGUIDO'}[key];caption.append(label);
    if(key==='welcome'){
@@ -53,11 +65,11 @@ window.OverlayAnimationRenderer=(()=>{
     media.onerror=()=>{media.remove();};scene.append(media);
    }else if(preview){caption.textContent='Sube un GIF o video para ver tu animación';scene.append(caption);}
   }
-  const palettes={hearts:['#ff3977','#ff7699','#ffacbe','#ff604c'],coins:['#ffd36a','#ffeaa6','#e7a433','#fff3c4'],welcome:['#62e9d5','#78cfff','#d3f9f4','#4ac7dd'],celebration:['#ffcf65','#64ddff','#ff7199','#a996ff']};
-  if(key!=='energy-ring'&&key!=='custom'&&key!=='cannon'&&key!=='pixel-fx'&&!key.startsWith('vip-'))for(let i=0;i<(key==='welcome'?24:key==='hearts'?30:48);i++){
+  const palettes={hearts:['#ff3977','#ff7699','#ffacbe','#ff604c'],coins:['#ffd36a','#ffeaa6','#e7a433','#fff3c4'],welcome:['#62e9d5','#78cfff','#d3f9f4','#4ac7dd'],celebration:['#ffcf65','#64ddff','#ff7199','#a996ff'],'gift-surprise':['#ffb43d','#ff6c9d','#7fe3da','#fff0a0'],'like-burst':['#ff4f86','#ff9abb','#ffd8e4','#fff0a0'],'goal-celebration':['#ffc653','#6ddfff','#f47faa','#bda7ff']};
+  if(key!=='energy-ring'&&key!=='custom'&&key!=='cannon'&&key!=='pixel-fx'&&!key.startsWith('vip-'))for(let i=0;i<(key==='welcome'?24:key==='hearts'||key==='like-burst'?30:48);i++){
    const p=document.createElement('i'),spark=i%4===0;p.className='effect-particle'+(spark?' effect-spark':'');
    if(key==='celebration'&&!spark)p.classList.add('effect-confetti');
-   else p.append(icon(spark?'spark':key==='hearts'?'heart':'star'));
+   else p.append(icon(spark?'spark':key==='hearts'||key==='like-burst'?'heart':'star'));
    const vars={x:Math.random()*100+'%',y:(8+Math.random()*84)+'%',size:Math.max(12,s.size*(spark?.28:.5+Math.random()*.6))+'px',time:(2.8+Math.random()*2)+'s',delay:(-Math.random()*5)+'s',spin:(Math.random()*720-360)+'deg',dx:(Math.random()-.5)*140+'vw',drift:(Math.random()-.5)*30+'vw',color:palettes[key][i%4]};
    for(const[k,v]of Object.entries(vars))p.style.setProperty('--'+k,v);scene.append(p);
   }
