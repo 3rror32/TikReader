@@ -18,7 +18,7 @@ window.OverlayAnimationRenderer=(()=>{
   const caption=document.createElement('div');caption.className='effect-caption';
   const name=record.user||'Participante';
   const labels={hearts:'¡Gracias por los likes!',coins:'¡Gracias, '+name+'!',welcome:formatMessage(s.message,name),celebration:record.title||'¡Meta completada!'};
-  if(key!=='energy-ring'&&key!=='custom'&&key!=='cannon'&&!key.startsWith('vip-')){
+  if(key!=='energy-ring'&&key!=='custom'&&key!=='cannon'&&key!=='pixel-fx'&&!key.startsWith('vip-')){
    const emblem=document.createElement('div');emblem.className='effect-emblem';emblem.append(icon(key==='hearts'?'heart':'star'));caption.append(emblem);
    const label=document.createElement('small');label.textContent={hearts:'LLUVIA DE CARIÑO',coins:'REGALO RECIBIDO',welcome:'NUEVO SEGUIDOR',celebration:'OBJETIVO CONSEGUIDO'}[key];caption.append(label);
    if(key==='welcome'){
@@ -40,6 +40,10 @@ window.OverlayAnimationRenderer=(()=>{
    if(s.show_name!==false){const label=document.createElement('strong');label.className='energy-name';label.textContent=name;wrap.append(label);}
    scene.append(wrap);
   }
+  let pixelfxCanvas;
+  if(key==='pixel-fx'){
+   pixelfxCanvas=document.createElement('canvas');pixelfxCanvas.className='pixelfx-overlay-canvas';scene.append(pixelfxCanvas);
+  }
   let media;
   if(key==='custom'){
    if(s.asset&&/^[a-f0-9]{32}\.(png|jpg|gif|webp|mp4|webm)$/.test(s.asset)){
@@ -50,7 +54,7 @@ window.OverlayAnimationRenderer=(()=>{
    }else if(preview){caption.textContent='Sube un GIF o video para ver tu animación';scene.append(caption);}
   }
   const palettes={hearts:['#ff3977','#ff7699','#ffacbe','#ff604c'],coins:['#ffd36a','#ffeaa6','#e7a433','#fff3c4'],welcome:['#62e9d5','#78cfff','#d3f9f4','#4ac7dd'],celebration:['#ffcf65','#64ddff','#ff7199','#a996ff']};
-  if(key!=='energy-ring'&&key!=='custom'&&key!=='cannon'&&!key.startsWith('vip-'))for(let i=0;i<(key==='welcome'?24:key==='hearts'?30:48);i++){
+  if(key!=='energy-ring'&&key!=='custom'&&key!=='cannon'&&key!=='pixel-fx'&&!key.startsWith('vip-'))for(let i=0;i<(key==='welcome'?24:key==='hearts'?30:48);i++){
    const p=document.createElement('i'),spark=i%4===0;p.className='effect-particle'+(spark?' effect-spark':'');
    if(key==='celebration'&&!spark)p.classList.add('effect-confetti');
    else p.append(icon(spark?'spark':key==='hearts'?'heart':'star'));
@@ -60,6 +64,7 @@ window.OverlayAnimationRenderer=(()=>{
   if(key.startsWith('vip-'))window.VipCelebration.decorate(scene,key,s,record);
   const stopCannon=key==='cannon'?window.GiftCannon.start(scene,s,record):null;
   const stopStudio=window.OverlayStudio?.effect(scene,key,s);
+  const stopPixelFx=key==='pixel-fx'?window.PixelFXOverlay.start(pixelfxCanvas,s):null;
   const oscillators=[];
   if(s.sound!=='none'&&s.volume>0){try{
    audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});
@@ -68,7 +73,7 @@ window.OverlayAnimationRenderer=(()=>{
    }
   }catch(_){}}
   let resolve,finished=false,leaving=false,exitTimer=null;const done=new Promise(r=>resolve=r);
-  function cancel(){if(finished)return;finished=true;clearTimeout(timer);clearTimeout(exitTimer);stopCannon?.();stopStudio?.();media?.pause?.();oscillators.forEach(o=>{try{o.stop()}catch(_){}});scene.remove();resolve();}
+  function cancel(){if(finished)return;finished=true;clearTimeout(timer);clearTimeout(exitTimer);stopCannon?.();stopStudio?.();stopPixelFx?.();media?.pause?.();oscillators.forEach(o=>{try{o.stop()}catch(_){}});scene.remove();resolve();}
   // Natural completion waits for the whole scene to fade before releasing the queue.
   // Explicit cancellation remains immediate for privacy/emergency controls.
   function finish(){

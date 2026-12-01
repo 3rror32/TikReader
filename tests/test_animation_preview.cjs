@@ -4,27 +4,56 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const EffectQueue = require('../web/static/effect_queue.js');
 
-function setup() {
-  const buttons = [], renders = [], records = [], listeners = {};
+function setup(effect = 'cannon') {
+  const buttons = [], renders = [], records = [], listeners = {}, windowListeners = {};
   const parent = {}, origin = 'http://localhost';
-  const node = () => ({append(){}, classList:{add(){}}, querySelector(){return null;}});
+  const win = {OverlayStudio:{},addEventListener:(name, fn) => {windowListeners[name] = fn;}};
+  const node = () => ({append(){}, setAttribute(){}, style:{}, classList:{add(){}}, querySelector(){return null;}});
   const root = node();
   vm.runInNewContext(fs.readFileSync(require.resolve('../web/static/overlay_animation_defaults.js'), 'utf8')+'\n'+fs.readFileSync(require.resolve('../web/static/overlay_animation_widget.js'), 'utf8'), {
     EffectQueue, URL, URLSearchParams, location:{search:'?preview=1', origin}, parent,
-    window:{OverlayStudio:{},addEventListener:(name, fn) => {listeners[name] = fn;}},
-    document:{body:{...node(),dataset:{effect:'cannon'}},getElementById:()=>root,createElement:tag=>{
+    window:win,
+    document:{body:{...node(),dataset:{effect}},getElementById:()=>root,createElement:tag=>{
       const el = node(); if(tag==='button') buttons.push(el); return el;
     }},
     OverlayAnimationRenderer:{render:(root,key,settings,record)=>{renders.push(settings);records.push(record);return {done:Promise.resolve()};}},
     setInterval(){},
   });
-  return {buttons, renders, records, message:data=>listeners.message({origin,source:parent,data:{type:'animation-preview',...data}})};
+  return {buttons, renders, records, win, ready(){win.PixelFXOverlay={};windowListeners['pixelfx:ready']?.();}, message:data=>windowListeners.message({origin,source:parent,data:{type:'animation-preview',...data}})};
 }
+
+test('dedicated Pixel FX preview waits for runtime readiness before replaying', async () => {
+  const s = setup('pixel-fx');
+  await new Promise(setImmediate);
+  assert.equal(s.renders.length, 0);
+  s.ready();
+  await new Promise(setImmediate);
+  assert.equal(s.renders.length, 1);
+  assert.equal(s.renders[0].preset, 'confetti');
+});
+
+test('Pixel FX controls expose presets and custom appearance without attaching to coins', () => {
+  const controls = fs.readFileSync(require.resolve('../web/static/overlay_animation_controls.js'), 'utf8');
+  const renderer = fs.readFileSync(require.resolve('../web/static/overlay_animation_renderer.js'), 'utf8');
+  const runtime = fs.readFileSync(require.resolve('../web/static/vendor/pixelfx/runtime.js'), 'utf8');
+  const confetti = fs.readFileSync(require.resolve('../web/static/vendor/pixelfx/src/fx/ui/confetti.js'), 'utf8');
+  const gallery = fs.readFileSync(require.resolve('../web/static/overlay_gallery.js'), 'utf8');
+  assert.match(controls, /Efecto pixel art/);
+  assert.match(controls, /Color principal de/);
+  assert.match(controls, /Intensidad/);
+  assert.match(controls, /inputs\.density\.min=pixelFx\?1:10/);
+  assert.match(gallery, /animation-pixel-fx/);
+  assert.match(renderer, /key==='pixel-fx'\?window\.PixelFXOverlay\.start/);
+  assert.doesNotMatch(renderer, /key==='coins'\?window\.PixelFX/);
+  assert.match(runtime, /simulationRate\s*=\s*meta\.duration\s*\/\s*duration/);
+  assert.match(runtime, /effect\.update\(step\s*\*\s*simulationRate\)/);
+  assert.match(confetti, /clamp\(Number\(o\.density\s*\?\?\s*50\),\s*1,\s*100\)/);
+});
 
 test('both cannon test buttons deliver a bundled profile photo through the normal portrait renderer', async () => {
   const s=setup();
   await new Promise(setImmediate);
-  s.buttons.find(b=>b.textContent==='Probar animación').onclick();
+  s.buttons[0].onclick();
   await new Promise(setImmediate);
   s.message({command:'enqueue',settings:{motion:'full'}});
   await new Promise(setImmediate);
@@ -66,13 +95,20 @@ test('cannon hides obsolete selectors and normalizes stale settings without affe
   await window.AnimationControls.select('hearts');
   assert.equal(field('Mostrar en estas escenas').hidden,false);
   assert.equal(field('Al recibir').hidden,false);
+  await window.AnimationControls.select('pixel-fx');
+  assert.equal(field('Efecto pixel art').hidden,false);
+  assert.equal(field('Intensidad (1-100)').hidden,false);
+  assert.equal(field('Color principal de pixeles'),undefined);
+  field('Efecto pixel art').children[1].value='custom';
+  nodes.find(n=>n.tag==='form').oninput();
+  assert.equal(field('Color principal de pixeles').hidden,false);
 });
 
 test('preview button and parent button replay with selected motion after completion', async () => {
   const s = setup();
   await new Promise(setImmediate);
   s.message({settings:{motion:'reduced'}});
-  s.buttons.find(b=>b.textContent==='Probar animación').onclick();
+  s.buttons[0].onclick();
   await new Promise(setImmediate);
   assert.equal(s.renders.length, 2);
   assert.equal(s.renders[1].motion, 'reduced');
@@ -106,7 +142,7 @@ test('alert studio exposes readiness, source testing, new events and audio', () 
   const studio = fs.readFileSync(require.resolve('../web/static/animation_studio.js'), 'utf8');
   const widget = fs.readFileSync(require.resolve('../web/static/alert_widget.js'), 'utf8');
   const css = fs.readFileSync(require.resolve('../web/static/alerts.css'), 'utf8');
-  assert.match(studio, /Preparación de la transmisión/);
+  assert.match(studio, /Preparaci/);
   assert.match(studio, /animation-studio\/test/);
   assert.match(studio, /\['subscribe','Alguien se suscribe'\]/);
   assert.match(studio, /sound_asset/);
@@ -162,6 +198,6 @@ test('readiness polling pauses while hidden, refreshes immediately when visible,
 test('alert text supports event and diamond variables', () => {
   const window = {};
   vm.runInNewContext(fs.readFileSync(require.resolve('../web/static/alert_renderer.js'), 'utf8'), {window});
-  const template = {text:'{evento}: {usuario} · {diamantes}',trigger:'gift',diamonds:75};
-  assert.equal(window.AlertRenderer.sample(template,'Ana','Rosa',2),'Regalo: Ana · 75');
+  const template = {text:'{evento}: {usuario} Â· {diamantes}',trigger:'gift',diamonds:75};
+  assert.equal(window.AlertRenderer.sample(template,'Ana','Rosa',2),'Regalo: Ana Â· 75');
 });

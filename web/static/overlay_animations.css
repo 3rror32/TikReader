@@ -31,6 +31,11 @@ html,body,#effect-stage{width:100%;height:100%;margin:0;overflow:hidden;backgrou
 .effect-scene[data-motion="reduced"] .effect-caption,.effect-scene[data-motion="reduced"] .effect-emblem{animation:none}
 @media(prefers-reduced-motion:reduce){.effect-scene[data-motion="system"] .effect-particle{animation:none;left:var(--x);top:var(--y);opacity:.8;transform:rotate(var(--spin));will-change:auto}.effect-scene[data-motion="system"] .effect-particle:nth-of-type(n+25){display:none}.effect-scene[data-motion="system"] .effect-caption,.effect-scene[data-motion="system"] .effect-emblem{animation:none}}
 
+.pixelfx-overlay-canvas{z-index:3;pointer-events:none}
+.pixelfx-preview-controls{position:fixed;z-index:10;left:50%;bottom:16px;transform:translateX(-50%)}
+.pixelfx-preview-controls button{padding:10px 16px;border:1px solid #63d7ee;border-radius:3px;background:#121b28e8;color:#e8fbff;font:600 14px ui-monospace,monospace;letter-spacing:.03em;cursor:pointer}
+.pixelfx-preview-controls button:focus-visible{outline:2px solid #f6cb68;outline-offset:3px}
+
 /* Separate full PNG sprites avoid browser SVG fragment inconsistencies. */
 .gift-cannon.arcade-launcher{position:absolute;z-index:4;bottom:14px;left:50%;width:330px;height:210px;transform:translateX(-50%);pointer-events:none}
 .arcade-sack,.arcade-gear,.arcade-needle{position:absolute}
@@ -91,3 +96,5 @@ html,body,#effect-stage{width:100%;height:100%;margin:0;overflow:hidden;backgrou
 @keyframes energy-orbit{to{transform:rotate(360deg)}}
 .effect-energy-ring[data-motion="reduced"] .energy-arc{animation:none}
 @media(prefers-reduced-motion:reduce){.effect-energy-ring[data-motion="system"] .energy-arc{animation:none}}
+
+.pixelfx-overlay-canvas{z-index:3;pointer-events:none}
