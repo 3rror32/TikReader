@@ -24,7 +24,7 @@ The initial local branch audit found two unmerged branches. Integrating their co
   - Authorized scope: the paths changed by `experiment/pixelfx-stream-buddies`, plus this task file.
   - Acceptance: the branch is integrated without unresolved conflicts and its implementation and task record are present.
   - Checks: structural readback and `git diff --check`; tests were not requested.
-- [ ] MLS-2 Integrate the Marvel Rivals chat command branch and check the merged candidate.
+- [x] MLS-2 Integrate the Marvel Rivals chat command branch and check the merged candidate.
   - Route: delegated direct; the branch changes multiple non-trivial files.
   - Authorized scope: the paths changed by `feature/marvel-rivals-chat-command`, plus this task file.
   - Acceptance: the branch is integrated without unresolved conflicts and its implementation and task record are present.
@@ -37,8 +37,9 @@ The initial local branch audit found two unmerged branches. Integrating their co
 - Three-way merge previews for both branches reported clean automatic merges; no conflict markers were reported.
 - Remote state was not refreshed; this task uses local refs only.
 - MLS-1: `git merge --no-commit --no-ff experiment/pixelfx-stream-buddies` merged automatically with no conflicts. `git diff --check` passed; structural readback found no unresolved paths. Merge commit: `af6c141` (`feat(overlay): integrate Pixel FX stream buddies`).
+- MLS-2: `git merge --no-commit --no-ff feature/marvel-rivals-chat-command` merged automatically with no conflicts. `git diff --check` passed; structural readback found no unresolved paths. Merge commit: pending.
 - Engram mirror: pending because Engram tools are unavailable in this session.
 
 ## Next step
 
-Complete MLS-2 on this work branch. Integrating into local `main` is outside this work unit.
+Local integrations are complete on `codex/main-local-branch-sync`. Integrating into local `main` is outside this work unit.
