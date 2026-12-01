@@ -16,8 +16,8 @@
  if(!grid||!frame||!controls)return;
  // Match the catalog to the six destinations in the Overlays menu.
  const sections=[
-  {key:'animations',title:'Animaciones',description:'Animaciones que reaccionan a tu comunidad y celebran momentos del LIVE.',icon:'spark',parts:[groups[0],groups[5]]},
-  {key:'effects',title:'Efectos',description:'Ambientes continuos para transformar el fondo de tu escena.',icon:'effects',parts:[groups[6]]},
+  {key:'animations',title:'Animaciones',description:'Personaliza las animaciones que acompañan tu LIVE.',icon:'spark',parts:[['Animaciones personalizadas','GIF o video que eliges para tu escena.',groups[0][2].filter(([key])=>key==='animation-custom')]]},
+  {key:'effects',title:'Efectos',description:'Reacciones breves para los eventos del LIVE y ambientes continuos para tu escena.',icon:'effects',parts:[['Reacciones del LIVE','Animaciones breves que responden a regalos, likes y momentos de la comunidad.',groups[0][2].filter(([key])=>key!=='animation-custom')],groups[5],groups[6]]},
   {key:'tools',title:'Herramientas',description:'Configura los efectos visuales que acompañan tu voz.',icon:'tools',parts:[['Audio en vivo','Personaliza la respuesta visual al sonido de tu micrófono.',[['voice-ripples','Efectos de micrófono']]]] },
   {key:'goals',title:'Metas',description:'Progreso, cuentas regresivas y objetivos personalizados.',icon:'goal',parts:[groups[1],groups[2]]}
  ];
@@ -39,7 +39,7 @@
  for(const section of sections)section.parts=section.parts.map(([title,description,items])=>[title,description,items.flatMap(([key])=>{const id=canonical(key);if(placed.has(id))return [];placed.add(id);return [[id,entries.get(id)]];})]).filter(part=>part[2].length);
  const catalog=$('overlay-catalog'),editor=$('overlay-editor'),favoritesGrid=$('overlay-favorites-grid'),favoritesSection=favoritesGrid.closest('.overlay-favorites'),resultsHeading=catalog.querySelector('.overlay-results-heading'),search=$('overlay-search');
  const favoriteStorage='tikreader.overlay-favorites';
- let favorites=new Set(),catalogMode='animations',returnKey='';
+ let favorites=new Set(),catalogMode='effects',returnKey='';
  try{const saved=JSON.parse(localStorage.getItem(favoriteStorage)||'[]');if(Array.isArray(saved))favorites=new Set(saved.map(canonical).filter(key=>entries.has(key)));}catch(_){}
  const iconPaths={
   chat:'M4 4h16v12H9l-5 4V4m4 5h8m-8 3h5',
