@@ -37,7 +37,7 @@ The initial local branch audit found two unmerged branches. Integrating their co
 - Three-way merge previews for both branches reported clean automatic merges; no conflict markers were reported.
 - Remote state was not refreshed; this task uses local refs only.
 - MLS-1: `git merge --no-commit --no-ff experiment/pixelfx-stream-buddies` merged automatically with no conflicts. `git diff --check` passed; structural readback found no unresolved paths. Merge commit: `af6c141` (`feat(overlay): integrate Pixel FX stream buddies`).
-- MLS-2: `git merge --no-commit --no-ff feature/marvel-rivals-chat-command` merged automatically with no conflicts. `git diff --check` passed; structural readback found no unresolved paths. Merge commit: pending.
+- MLS-2: `git merge --no-commit --no-ff feature/marvel-rivals-chat-command` merged automatically with no conflicts. `git diff --check` passed; structural readback found no unresolved paths. Merge commit: `cc5f981` (`feat(stream-buddies): integrate Marvel Rivals chat command`).
 - Engram mirror: pending because Engram tools are unavailable in this session.
 
 ## Next step
