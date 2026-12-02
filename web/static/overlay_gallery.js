@@ -161,6 +161,7 @@
   const preview=cardOrFrame?.tagName==='IFRAME'?cardOrFrame:cardOrFrame?.querySelector?.('iframe');
   if(!preview)return;
   if(activeCardPreview===preview)activeCardPreview=null;
+  if(preview.parentElement)preview.parentElement.dataset.previewActive='false';
   const source=preview.getAttribute('src');
   if(source&&source!=='about:blank'){preview.dataset.previewSource=source;preview.src='about:blank';}
  }
@@ -169,6 +170,7 @@
   if(!preview||document.hidden||card.hidden||preview.dataset.inViewport==='false'||!preview.dataset.previewSource)return;
   if(activeCardPreview===preview)return;
   if(activeCardPreview)stopCardPreview(activeCardPreview);
+  if(preview.parentElement)preview.parentElement.dataset.previewActive='true';
   activeCardPreview=preview;preview.src=preview.dataset.previewSource;
  }
  const previewObserver=new IntersectionObserver(entries=>{
@@ -197,7 +199,14 @@
  function createCard(key,label,compact=false){
   const card=el('article',undefined,'overlay-card');card.dataset.key=key;card.classList.toggle('overlay-card-compact',compact);card.classList.toggle('selected',key===selected);
   const choose=el('button',undefined,'overlay-card-open');choose.type='button';choose.setAttribute('aria-label',`Configurar ${label}`);
-  const viewport=el('span',undefined,compact?'overlay-favorite-symbol':'overlay-card-preview');if(compact){const section=sections.find(section=>section.parts.some(part=>part[2].some(item=>item[0]===key)));viewport.append(icon(section.icon));}else{const mini=el('iframe');mini.loading='lazy';mini.src='about:blank';mini.dataset.previewSource=key==='animation-energy-ring'?'/static/energy_ring_preview.html?preview=1&catalog=1':`/widget/${key}?preview=1&catalog=1`;mini.title=`Vista previa de ${label}`;mini.tabIndex=-1;mini.setAttribute('aria-hidden','true');mini.setAttribute('sandbox','allow-scripts allow-same-origin');viewport.append(mini);previewObserver.observe(mini);card.addEventListener('pointerenter',()=>activateCardPreview(card));card.addEventListener('pointerleave',()=>stopCardPreview(card));card.addEventListener('focusin',()=>activateCardPreview(card));card.addEventListener('focusout',event=>{if(!event.relatedTarget||!card.contains(event.relatedTarget))stopCardPreview(card);});}
+  const viewport=el('span',undefined,compact?'overlay-favorite-symbol':'overlay-card-preview');if(compact){const section=sections.find(section=>section.parts.some(part=>part[2].some(item=>item[0]===key)));viewport.append(icon(section.icon));}else{
+   const section=sections.find(section=>section.parts.some(part=>part[2].some(item=>item[0]===key)));
+   const poster=el('span',undefined,'overlay-card-poster');poster.dataset.effect=key;
+   const mark=el('span',key==='like-burst'?'♥':undefined,`overlay-card-poster-mark${key==='like-burst'?' overlay-card-poster-heart':''}`);
+   if(key!=='like-burst')mark.append(icon(key==='gift-surprise'?'gift':key==='goal-celebration'?'goal':section?.icon||'spark'));
+   poster.append(mark,el('span','Muestra estática','overlay-card-poster-label'));
+   const mini=el('iframe');mini.loading='lazy';mini.src='about:blank';mini.dataset.previewSource=key==='animation-energy-ring'?'/static/energy_ring_preview.html?preview=1&catalog=1':`/widget/${key}?preview=1&catalog=1`;mini.title=`Vista previa de ${label}`;mini.tabIndex=-1;mini.setAttribute('aria-hidden','true');mini.setAttribute('sandbox','allow-scripts allow-same-origin');viewport.append(poster,mini);previewObserver.observe(mini);card.addEventListener('pointerenter',()=>activateCardPreview(card));card.addEventListener('pointerleave',()=>stopCardPreview(card));card.addEventListener('focusin',()=>activateCardPreview(card));card.addEventListener('focusout',event=>{if(!event.relatedTarget||!card.contains(event.relatedTarget))stopCardPreview(card);});
+  }
   const copy=el('span',undefined,'overlay-card-copy');copy.append(el('strong',label,'overlay-card-name'),el('span',describe(key),'overlay-card-description'),el('span','Configurar →','overlay-card-cta'));
   choose.append(viewport,copy);choose.onclick=()=>{returnKey=key;select(key,label,card);};
   const star=el('button',undefined,'overlay-favorite');star.type='button';star.dataset.key=key;star.append(icon('star'));updateStar(star,key);star.onclick=()=>toggleFavorite(key,star);

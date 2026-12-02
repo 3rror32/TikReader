@@ -171,24 +171,30 @@ test('Herramientas gallery contains one microphone effects preview card',()=>{
 
 test('catalog cards animate only while hovered or focused, one at a time',()=>{
  const cardSource=gallery.match(/let activeCardPreview=null;[\s\S]*?function createCard\(key,label,compact=false\)\{[\s\S]*?\n \}/);
+ const cardStyles=fs.readFileSync('web/static/overlay_gallery.css','utf8');
  assert.ok(cardSource,'card preview lifecycle helpers should be present beside createCard');
  function makeNode(tag='div',text,cls){
-  const attrs={},node={tagName:tag.toUpperCase(),textContent:text,className:cls||'',dataset:{},children:[],handlers:{},classList:{toggle(){},add(){}},append(...children){for(const child of children){child.parentNode=this;this.children.push(child);}},setAttribute(key,value){attrs[key]=value;},getAttribute(key){return attrs[key]??null;},addEventListener(name,handler){this.handlers[name]=handler;},querySelector(selector){const find=node=>node.tagName==='IFRAME'?node:node.children.map(find).find(Boolean);return selector==='iframe'?this.children.map(find).find(Boolean)||null:null;},contains(child){return this===child||this.children.some(node=>node===child||node.contains?.(child));}};
+  const attrs={},node={tagName:tag.toUpperCase(),textContent:text,className:cls||'',dataset:{},children:[],handlers:{},classList:{toggle(){},add(){}},append(...children){for(const child of children){child.parentNode=this;child.parentElement=this;this.children.push(child);}},setAttribute(key,value){attrs[key]=value;},getAttribute(key){return attrs[key]??null;},addEventListener(name,handler){this.handlers[name]=handler;},querySelector(selector){const find=node=>{if(selector==='iframe'&&node.tagName==='IFRAME')return node;if(selector.startsWith('.')&&node.className.split(' ').includes(selector.slice(1)))return node;return node.children.map(find).find(Boolean);};return this.children.map(find).find(Boolean)||null;},contains(child){return this===child||this.children.some(node=>node===child||node.contains?.(child));}};
   Object.defineProperty(node,'src',{get(){return attrs.src??'';},set(value){attrs.src=value;}});
   return node;
  }
  const frame=makeNode('iframe'),document={hidden:false,addEventListener(){}},context={document,IntersectionObserver:class{observe(){}unobserve(){}},frame,grid:{querySelectorAll(){return[];}},el:makeNode,icon:()=>makeNode('svg'),describe:key=>key,selected:'',sections:[],entries:new Map(),updateStar(){},toggleFavorite(){},select(){},returnKey:''};
  const cards=vm.runInNewContext(`${cardSource[0]};[createCard('gift-surprise','Gift'),createCard('like-burst','Like')]`,context);
- const [first,second]=cards,firstPreview=first.querySelector('iframe'),secondPreview=second.querySelector('iframe');
+ const [first,second]=cards,firstPreview=first.querySelector('iframe'),secondPreview=second.querySelector('iframe'),firstViewport=first.children[0].children[0],secondViewport=second.children[0].children[0];
+ assert.ok(firstViewport.querySelector('.overlay-card-poster'));
+ assert.ok(secondViewport.querySelector('.overlay-card-poster'));
+ assert.match(cardStyles,/\.overlay-card-preview\[data-preview-active="true"\].*\.overlay-card-poster/);
  assert.equal(firstPreview.src,'about:blank');assert.equal(secondPreview.src,'about:blank');
  first.handlers.pointerenter();
  assert.equal(firstPreview.src,'/widget/gift-surprise?preview=1&catalog=1');
  assert.equal(secondPreview.src,'about:blank');
  second.handlers.focusin();
  assert.equal(firstPreview.src,'about:blank');
+ assert.equal(firstViewport.dataset.previewActive,'false');
  assert.equal(secondPreview.src,'/widget/like-burst?preview=1&catalog=1');
  second.handlers.pointerleave();
  assert.equal(secondPreview.src,'about:blank');
+ assert.equal(secondViewport.dataset.previewActive,'false');
  context.document.hidden=true;first.handlers.pointerenter();
  assert.equal(firstPreview.src,'about:blank');
  context.document.hidden=false;firstPreview.dataset.inViewport='false';first.handlers.pointerenter();
@@ -211,7 +217,7 @@ test('microphone effects preview card dispatches its panel route',async()=>{
  const createCard=gallery.match(/function createCard\(key,label,compact=false\)\{[\s\S]*?\n \}/)[0];
  const card=vm.runInNewContext(`${createCard};createCard('voice-ripples','Efectos de micrófono')`,{
   el:makeNode,icon:()=>makeNode('svg'),selected:'',previewObserver:{observe(){}},describe:()=> 'Efectos que responden a tu voz.',
-  updateStar(){},toggleFavorite(){},select:(...args)=>{pending=select(...args);},
+  sections:[],updateStar(){},toggleFavorite(){},select:(...args)=>{pending=select(...args);},
  });
  await card.children[0].onclick();await pending;
  assert.deepEqual(dispatches,['voice-ripples']);

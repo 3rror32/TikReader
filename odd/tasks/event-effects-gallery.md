@@ -43,6 +43,11 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
   - Authorized scope: `web/static/overlay_gallery.js`, `tests/test_overlay_gallery.cjs`, and this task document.
   - Acceptance: cards begin as static placeholders; hover/focus starts a card preview; leaving or switching cards stops it; no more than one card preview runs at once. The selected editor preview and LIVE effects retain their current behavior.
   - Checks: focused gallery interaction test and `git diff --check`.
+- [x] EFG-5 Restore a visible static preview when card animation stops.
+  - Route: delegated direct; the card preview lifecycle, resting-state styling, and deterministic gallery test change together.
+  - Authorized scope: `web/static/overlay_gallery.js`, `web/static/overlay_gallery.css`, `tests/test_overlay_gallery.cjs`, and this task document.
+  - Acceptance: leaving or switching from a card returns it to a visible, nonblank static preview; hover/focus still activates at most one moving iframe; editor and LIVE previews remain unchanged.
+  - Checks: run `node tests/test_overlay_gallery.cjs` and `git diff --check`.
 
 ## Progress and verification
 
@@ -60,6 +65,10 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - EFG-4 complete: catalog card iframes start at `about:blank`; pointer hover or keyboard focus starts the matching preview. Switching/leaving, filtering, category changes, editor selection, offscreen visibility, tab hiding, and iframe removal stop the active card preview. The selected editor iframe remains on its existing path.
 - EFG-4 test-first evidence: the interaction test failed before implementation because lifecycle helpers were absent. After implementation, the new card interaction test and existing microphone-card interaction test pass. `node tests/test_overlay_gallery.cjs` reports 23/25 passing; two unrelated existing assertions still fail: the cache-version test expects `webcam-custom-1` while `index.html` uses `overlay-loading-1`, and the timer source test expects `timerSource.append(sourceActions,code,sourceResolution)` while the current source appends only `sourceActions,code`. `git diff --check` passed.
 - EFG-4 work-unit commit: `916e16c` (`perf(overlays): limit catalog preview animations`).
+- User reported that stopped card iframes leave blank panels instead of a visible resting preview; EFG-5 reopens catalog preview work to restore that static resting state.
+- EFG-5 complete: every non-compact catalog card has a styled, non-animated poster below its iframe. The poster remains visible at rest and returns when the moving preview stops; gift, like, and goal cards use distinct static artwork. The one-active-preview rule and editor/LIVE paths remain unchanged.
+- EFG-5 test-first evidence: the regression assertion failed before implementation because catalog cards had no static poster. The final `node tests/test_overlay_gallery.cjs` run passes the new interaction/poster test and reports 23/25 overall. The two existing unrelated failures remain: point-drop expects cache version `webcam-custom-1` while the template uses `overlay-loading-1`, and timer source expects `timerSource.append(sourceActions,code,sourceResolution)` while production appends only `sourceActions,code`. `git diff --check` passed.
+- EFG-5 work-unit commit: pending; parent will commit and record the identity.
 - Test-first applies if the existing preview tests can express the new effects without adding unrelated harnesses.
 - RDD mode could not be read because the `gentle-ai` CLI is unavailable in this session; it remains untouched.
 - Engram mirror: pending because Engram tools are unavailable in this session.
