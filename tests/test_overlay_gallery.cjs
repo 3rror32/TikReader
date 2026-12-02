@@ -169,6 +169,34 @@ test('Herramientas gallery contains one microphone effects preview card',()=>{
  assert.match(createCard,/mini\.dataset\.previewSource=.*`\/widget\/\$\{key\}\?preview=1&catalog=1`/);
 });
 
+test('catalog cards animate only while hovered or focused, one at a time',()=>{
+ const cardSource=gallery.match(/let activeCardPreview=null;[\s\S]*?function createCard\(key,label,compact=false\)\{[\s\S]*?\n \}/);
+ assert.ok(cardSource,'card preview lifecycle helpers should be present beside createCard');
+ function makeNode(tag='div',text,cls){
+  const attrs={},node={tagName:tag.toUpperCase(),textContent:text,className:cls||'',dataset:{},children:[],handlers:{},classList:{toggle(){},add(){}},append(...children){for(const child of children){child.parentNode=this;this.children.push(child);}},setAttribute(key,value){attrs[key]=value;},getAttribute(key){return attrs[key]??null;},addEventListener(name,handler){this.handlers[name]=handler;},querySelector(selector){const find=node=>node.tagName==='IFRAME'?node:node.children.map(find).find(Boolean);return selector==='iframe'?this.children.map(find).find(Boolean)||null:null;},contains(child){return this===child||this.children.some(node=>node===child||node.contains?.(child));}};
+  Object.defineProperty(node,'src',{get(){return attrs.src??'';},set(value){attrs.src=value;}});
+  return node;
+ }
+ const frame=makeNode('iframe'),document={hidden:false,addEventListener(){}},context={document,IntersectionObserver:class{observe(){}unobserve(){}},frame,grid:{querySelectorAll(){return[];}},el:makeNode,icon:()=>makeNode('svg'),describe:key=>key,selected:'',sections:[],entries:new Map(),updateStar(){},toggleFavorite(){},select(){},returnKey:''};
+ const cards=vm.runInNewContext(`${cardSource[0]};[createCard('gift-surprise','Gift'),createCard('like-burst','Like')]`,context);
+ const [first,second]=cards,firstPreview=first.querySelector('iframe'),secondPreview=second.querySelector('iframe');
+ assert.equal(firstPreview.src,'about:blank');assert.equal(secondPreview.src,'about:blank');
+ first.handlers.pointerenter();
+ assert.equal(firstPreview.src,'/widget/gift-surprise?preview=1&catalog=1');
+ assert.equal(secondPreview.src,'about:blank');
+ second.handlers.focusin();
+ assert.equal(firstPreview.src,'about:blank');
+ assert.equal(secondPreview.src,'/widget/like-burst?preview=1&catalog=1');
+ second.handlers.pointerleave();
+ assert.equal(secondPreview.src,'about:blank');
+ context.document.hidden=true;first.handlers.pointerenter();
+ assert.equal(firstPreview.src,'about:blank');
+ context.document.hidden=false;firstPreview.dataset.inViewport='false';first.handlers.pointerenter();
+ assert.equal(firstPreview.src,'about:blank');
+ assert.match(gallery,/view\.dataset\.inViewport=String\(visible\)/);
+ assert.match(gallery,/if\(document\.hidden&&activeCardPreview\)stopCardPreview\(activeCardPreview\)/);
+});
+
 test('microphone effects preview card dispatches its panel route',async()=>{
  const dispatches=[],elements=new Map();
  const selectSource=gallery.match(/async function select\(key,label,card,changingVariant=false\)\{[^\n]+/)[0];
@@ -178,7 +206,7 @@ test('microphone effects preview card dispatches its panel route',async()=>{
   entries:new Map([['voice-ripples','Efectos de micrófono']]),name:{textContent:''},location:{origin:'http://localhost'},frame:{},open:{},status:{},editor:{hidden:false},
   showEditor(){},api:async()=>{throw new Error('No preview settings are needed for this route.')}};
  const select=vm.runInNewContext(`${selectSource};select`,selectContext);
- function makeNode(tag,text,cls){return{tag,textContent:text,className:cls,dataset:{},children:[],classList:{toggle(){}},append(...nodes){this.children.push(...nodes);},setAttribute(){}};}
+ function makeNode(tag,text,cls){return{tag,textContent:text,className:cls,dataset:{},children:[],classList:{toggle(){}},append(...nodes){this.children.push(...nodes);},setAttribute(){},addEventListener(){}};}
  let pending;
  const createCard=gallery.match(/function createCard\(key,label,compact=false\)\{[\s\S]*?\n \}/)[0];
  const card=vm.runInNewContext(`${createCard};createCard('voice-ripples','Efectos de micrófono')`,{

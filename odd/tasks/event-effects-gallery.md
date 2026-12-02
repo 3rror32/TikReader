@@ -15,10 +15,11 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - Add three original, transient effects: gift surprise (gift), like burst (like), and goal celebration (goal).
 - Make each effect previewable with sample data from the private catalog preview; preview must not dispatch a LIVE event.
 - Repeat catalog samples after each preview finishes so the effect cards stay animated; do not alter LIVE event timing.
+- Keep catalog preview work light: show static placeholders by default and animate at most one card when the visitor explores it.
 - Use expressive squash-and-stretch, bounce, lighting, and particles; do not depend on character art.
 - Respect reduced-motion settings and existing overlay lifecycle cleanup.
 - Do not fetch or push remote refs.
-- Forecast: about 300 authored changed lines, generated files excluded; delivery strategy: ask-on-risk.
+- Forecast: about 360 authored changed lines, generated files excluded; delivery strategy: ask-on-risk.
 
 ## Tasks
 
@@ -37,6 +38,11 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
   - Authorized scope: `web/static/overlay_animation_widget.js`, `tests/test_animation_preview.cjs`, and this task document.
   - Acceptance: catalog samples replay after the current animation completes, never overlap, stop with the iframe lifecycle, and never poll or dispatch LIVE events; ordinary LIVE overlays remain event-triggered.
   - Checks: test replay and non-overlap behavior, run `node tests/test_animation_preview.cjs`, and run `git diff --check`.
+- [x] EFG-4 Limit moving previews to the card the visitor is exploring.
+  - Route: delegated direct; preview-card interactions and their deterministic gallery test change together.
+  - Authorized scope: `web/static/overlay_gallery.js`, `tests/test_overlay_gallery.cjs`, and this task document.
+  - Acceptance: cards begin as static placeholders; hover/focus starts a card preview; leaving or switching cards stops it; no more than one card preview runs at once. The selected editor preview and LIVE effects retain their current behavior.
+  - Checks: focused gallery interaction test and `git diff --check`.
 
 ## Progress and verification
 
@@ -50,6 +56,10 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - EFG-3 complete: catalog previews now replay the sample 2.2 seconds after the current effect finishes. The queue stays serial, pagehide cancels the current render and clears the replay timer, and catalog mode does not create polling intervals or fetch LIVE events. Non-catalog previews retain their existing behavior.
 - EFG-3 test-first evidence: the new deterministic timer test failed before implementation because no replay timer was scheduled after completion. `node tests/test_animation_preview.cjs` passed after implementation (13/13); `git diff --check` passed.
 - EFG-3 work-unit commit: `7376c30` (`fix(overlays): replay catalog effect previews`).
+- User approved EFG-4: show static card placeholders and animate only the card being explored, one at a time.
+- EFG-4 complete: catalog card iframes start at `about:blank`; pointer hover or keyboard focus starts the matching preview. Switching/leaving, filtering, category changes, editor selection, offscreen visibility, tab hiding, and iframe removal stop the active card preview. The selected editor iframe remains on its existing path.
+- EFG-4 test-first evidence: the interaction test failed before implementation because lifecycle helpers were absent. After implementation, the new card interaction test and existing microphone-card interaction test pass. `node tests/test_overlay_gallery.cjs` reports 23/25 passing; two unrelated existing assertions still fail: the cache-version test expects `webcam-custom-1` while `index.html` uses `overlay-loading-1`, and the timer source test expects `timerSource.append(sourceActions,code,sourceResolution)` while the current source appends only `sourceActions,code`. `git diff --check` passed.
+- EFG-4 work-unit commit: pending.
 - Test-first applies if the existing preview tests can express the new effects without adding unrelated harnesses.
 - RDD mode could not be read because the `gentle-ai` CLI is unavailable in this session; it remains untouched.
 - Engram mirror: pending because Engram tools are unavailable in this session.
