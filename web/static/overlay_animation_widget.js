@@ -8,6 +8,8 @@
   const demo=sample;
   const submit=()=>{if(key==='pixel-fx'&&!window.PixelFXOverlay){if(previewWaiting)return;previewWaiting=true;pixelFxReady.then(()=>{previewWaiting=false;submit();});return;}const captured={...sampleSettings};const run=()=>OverlayAnimationRenderer.render(root,key,captured,demo,true);run.units=demo.count;queue.submit(run);};
   if(catalog){
+   document.body.classList.add('catalog-preview');
+   if(window.frameElement?.style)window.frameElement.style.transform='none';
    let stopped=false,replayTimer=0,waitingForRuntime=false,waitingForStudio=false;
    const schedule=()=>{if(!stopped)replayTimer=setTimeout(playSample,2200);};
    function playSample(){

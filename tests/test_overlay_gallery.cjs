@@ -170,27 +170,31 @@ test('Herramientas gallery contains one microphone effects preview card',()=>{
 });
 
 test('catalog cards animate only while hovered or focused, one at a time',()=>{
- const cardSource=gallery.match(/let activeCardPreview=null;[\s\S]*?function createCard\(key,label,compact=false\)\{[\s\S]*?\n \}/);
+ const cardSource=gallery.match(/let activeCardPreview=null,previewRevealTimer=0;[\s\S]*?function createCard\(key,label,compact=false\)\{[\s\S]*?\n \}/);
  const cardStyles=fs.readFileSync('web/static/overlay_gallery.css','utf8');
  assert.ok(cardSource,'card preview lifecycle helpers should be present beside createCard');
  function makeNode(tag='div',text,cls){
-  const attrs={},node={tagName:tag.toUpperCase(),textContent:text,className:cls||'',dataset:{},children:[],handlers:{},classList:{toggle(){},add(){}},append(...children){for(const child of children){child.parentNode=this;child.parentElement=this;this.children.push(child);}},setAttribute(key,value){attrs[key]=value;},getAttribute(key){return attrs[key]??null;},addEventListener(name,handler){this.handlers[name]=handler;},querySelector(selector){const find=node=>{if(selector==='iframe'&&node.tagName==='IFRAME')return node;if(selector.startsWith('.')&&node.className.split(' ').includes(selector.slice(1)))return node;return node.children.map(find).find(Boolean);};return this.children.map(find).find(Boolean)||null;},contains(child){return this===child||this.children.some(node=>node===child||node.contains?.(child));}};
+  const attrs={},node={tagName:tag.toUpperCase(),textContent:text,className:cls||'',dataset:{},children:[],handlers:{},style:{setProperty(){}},classList:{toggle(){},add(){}},append(...children){for(const child of children){child.parentNode=this;child.parentElement=this;this.children.push(child);}},setAttribute(key,value){attrs[key]=value;},getAttribute(key){return attrs[key]??null;},addEventListener(name,handler){this.handlers[name]=handler;},querySelector(selector){const find=node=>{if(selector==='iframe'&&node.tagName==='IFRAME')return node;if(selector.startsWith('.')&&node.className.split(' ').includes(selector.slice(1)))return node;return node.children.map(find).find(Boolean);};return this.children.map(find).find(Boolean)||null;},contains(child){return this===child||this.children.some(node=>node===child||node.contains?.(child));}};
   Object.defineProperty(node,'src',{get(){return attrs.src??'';},set(value){attrs.src=value;}});
   return node;
  }
- const frame=makeNode('iframe'),document={hidden:false,addEventListener(){}},context={document,IntersectionObserver:class{observe(){}unobserve(){}},frame,grid:{querySelectorAll(){return[];}},el:makeNode,icon:()=>makeNode('svg'),describe:key=>key,selected:'',sections:[],entries:new Map(),updateStar(){},toggleFavorite(){},select(){},returnKey:''};
+ const pendingTimers=new Map();let nextTimer=0;const frame=makeNode('iframe'),document={hidden:false,addEventListener(){}},artworkSource=gallery.match(/const posterArtwork=({[\s\S]*?\n });/)[1],posterArtwork=vm.runInNewContext(`(${artworkSource})`),context={document,IntersectionObserver:class{observe(){}unobserve(){}},frame,grid:{querySelectorAll(){return[];}},el:makeNode,icon:()=>makeNode('svg'),describe:key=>key,selected:'',sections:[],posterArtwork,entries:new Map(),updateStar(){},toggleFavorite(){},select(){},returnKey:'',setTimeout(fn){const id=++nextTimer;pendingTimers.set(id,fn);return id;},clearTimeout(id){pendingTimers.delete(id);},flushPreviewReveal(){for(const [id,fn] of [...pendingTimers]){pendingTimers.delete(id);fn();}}};
  const cards=vm.runInNewContext(`${cardSource[0]};[createCard('gift-surprise','Gift'),createCard('like-burst','Like')]`,context);
  const [first,second]=cards,firstPreview=first.querySelector('iframe'),secondPreview=second.querySelector('iframe'),firstViewport=first.children[0].children[0],secondViewport=second.children[0].children[0];
  assert.ok(firstViewport.querySelector('.overlay-card-poster'));
  assert.ok(secondViewport.querySelector('.overlay-card-poster'));
- assert.match(cardStyles,/\.overlay-card-preview\[data-preview-active="true"\].*\.overlay-card-poster/);
+ assert.match(cardStyles,/\.overlay-card-preview\[data-preview-ready="true"\] \.overlay-card-poster/);
  assert.equal(firstPreview.src,'about:blank');assert.equal(secondPreview.src,'about:blank');
  first.handlers.pointerenter();
  assert.equal(firstPreview.src,'/widget/gift-surprise?preview=1&catalog=1');
+ assert.equal(firstViewport.dataset.previewReady,'false');
+ firstPreview.handlers.load();assert.equal(firstViewport.dataset.previewReady,'false');context.flushPreviewReveal();
+ assert.equal(firstViewport.dataset.previewReady,'true');assert.equal(firstPreview.dataset.previewLoaded,'true');
  assert.equal(secondPreview.src,'about:blank');
  second.handlers.focusin();
  assert.equal(firstPreview.src,'about:blank');
  assert.equal(firstViewport.dataset.previewActive,'false');
+ assert.equal(firstViewport.dataset.previewReady,'false');
  assert.equal(secondPreview.src,'/widget/like-burst?preview=1&catalog=1');
  second.handlers.pointerleave();
  assert.equal(secondPreview.src,'about:blank');
@@ -203,6 +207,41 @@ test('catalog cards animate only while hovered or focused, one at a time',()=>{
  assert.match(gallery,/if\(document\.hidden&&activeCardPreview\)stopCardPreview\(activeCardPreview\)/);
 });
 
+test('Favorites cards use the same full preview as category cards',()=>{
+ const renderFavorites=gallery.match(/function renderFavorites\(\)\{[\s\S]*?\n \}/)[0];
+ assert.match(renderFavorites,/createCard\(key,entries\.get\(key\)\)/);
+});
+
+test('every Efectos card maps to distinct static artwork that survives iframe loading',()=>{
+ const groups=gallery.match(/const groups=(\[[\s\S]*?\n \]);/)[1],sections=gallery.match(/const sections=(\[[\s\S]*?\n \]);/)[1];
+ const effectKeys=vm.runInNewContext(`(()=>{const groups=${groups};const sections=${sections};return sections.find(section=>section.key==='effects').parts.flatMap(part=>part[2].map(([key])=>key))})()`);
+ const artSource=gallery.match(/const posterArtwork=({[\s\S]*?\n });/);
+ assert.ok(artSource,'every effect must declare its own poster artwork');
+ const artwork=JSON.parse(vm.runInNewContext(`JSON.stringify(${artSource[1]})`));
+ assert.deepEqual([...Object.keys(artwork)].sort(),[...effectKeys].sort());
+ assert.equal(new Set(effectKeys.map(key=>`${artwork[key].icon}:${artwork[key].hue}`)).size,effectKeys.length);
+ assert.match(gallery,/poster\.dataset\.artwork=artwork\?\.icon/);
+ assert.match(gallery,/mark\.style\.setProperty\('--poster-hue'/);
+ assert.doesNotMatch(gallery,/Muestra estática/);
+ assert.match(gallery,/previewRevealTimer/);
+ assert.match(gallery,/mini\.addEventListener\('load'/);
+ const styles=fs.readFileSync('web/static/overlay_gallery.css','utf8');
+ assert.match(styles,/\.overlay-card-preview\[data-preview-ready="true"\] \.overlay-card-poster/);
+ assert.match(styles,/iframe\[data-preview-active="true"\]\[data-preview-loaded="true"\]/);
+});
+
+test('catalog sizing resets widget, environment, microphone, and fountain card iframes only when flagged',()=>{
+ const generic=fs.readFileSync('web/static/widgets.js','utf8');
+ const seasonal=fs.readFileSync('web/static/seasonal_overlay.js','utf8');
+ const rainOriginal=fs.readFileSync('web/static/rain_original.js','utf8');
+ const voiceRipple=fs.readFileSync('web/static/voice_ripple_widget.js','utf8');
+ const likeFountain=fs.readFileSync('web/static/like_fountain.js','utf8');
+ assert.match(generic,/catalog=params\.has\('catalog'\)/);
+ for(const [name,source] of [['generic widget',generic],['seasonal canvas',seasonal],['original-rain widget',rainOriginal],['microphone widget',voiceRipple],['like fountain',likeFountain]]){
+  assert.match(source,/if\(catalog&&window\.frameElement\?\.style\)window\.frameElement\.style\.transform='none'/,name);
+ }
+});
+
 test('microphone effects preview card dispatches its panel route',async()=>{
  const dispatches=[],elements=new Map();
  const selectSource=gallery.match(/async function select\(key,label,card,changingVariant=false\)\{[^\n]+/)[0];
@@ -212,11 +251,11 @@ test('microphone effects preview card dispatches its panel route',async()=>{
   entries:new Map([['voice-ripples','Efectos de micrófono']]),name:{textContent:''},location:{origin:'http://localhost'},frame:{},open:{},status:{},editor:{hidden:false},
   showEditor(){},api:async()=>{throw new Error('No preview settings are needed for this route.')}};
  const select=vm.runInNewContext(`${selectSource};select`,selectContext);
- function makeNode(tag,text,cls){return{tag,textContent:text,className:cls,dataset:{},children:[],classList:{toggle(){}},append(...nodes){this.children.push(...nodes);},setAttribute(){},addEventListener(){}};}
+ function makeNode(tag,text,cls){return{tag,textContent:text,className:cls,dataset:{},children:[],style:{setProperty(){}},classList:{toggle(){}},append(...nodes){this.children.push(...nodes);},setAttribute(){},addEventListener(){}};}
  let pending;
  const createCard=gallery.match(/function createCard\(key,label,compact=false\)\{[\s\S]*?\n \}/)[0];
  const card=vm.runInNewContext(`${createCard};createCard('voice-ripples','Efectos de micrófono')`,{
-  el:makeNode,icon:()=>makeNode('svg'),selected:'',previewObserver:{observe(){}},describe:()=> 'Efectos que responden a tu voz.',
+  el:makeNode,icon:()=>makeNode('svg'),selected:'',posterArtwork:{},previewObserver:{observe(){}},describe:()=> 'Efectos que responden a tu voz.',
   sections:[],updateStar(){},toggleFavorite(){},select:(...args)=>{pending=select(...args);},
  });
  await card.children[0].onclick();await pending;

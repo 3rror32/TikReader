@@ -19,7 +19,7 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - Use expressive squash-and-stretch, bounce, lighting, and particles; do not depend on character art.
 - Respect reduced-motion settings and existing overlay lifecycle cleanup.
 - Do not fetch or push remote refs.
-- Forecast: about 360 authored changed lines, generated files excluded; delivery strategy: ask-on-risk.
+- Forecast: about 560 authored changed lines, generated files excluded; delivery strategy: ask-on-risk.
 
 ## Tasks
 
@@ -48,6 +48,40 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
   - Authorized scope: `web/static/overlay_gallery.js`, `web/static/overlay_gallery.css`, `tests/test_overlay_gallery.cjs`, and this task document.
   - Acceptance: leaving or switching from a card returns it to a visible, nonblank static preview; hover/focus still activates at most one moving iframe; editor and LIVE previews remain unchanged.
   - Checks: run `node tests/test_overlay_gallery.cjs` and `git diff --check`.
+- [ ] EFG-6 Give every Efectos card a clear, custom static illustration.
+  - Route: delegated direct; poster artwork, iframe visibility during loading/stopping, and gallery regression coverage change together.
+  - Authorized scope: `web/static/overlay_gallery.js`, `web/static/overlay_gallery.css`, `tests/test_overlay_gallery.cjs`, and this task document.
+  - Acceptance: every card in Efectos has a recognizable, overlay-specific static illustration with no generic “Muestra estática” label; blank iframe content never covers the artwork; hover/focus still animates at most one card and preserves editor/LIVE behavior.
+  - Checks: run `node tests/test_overlay_gallery.cjs` and `git diff --check`.
+- EFG-6 evidence: the deterministic test was RED before implementation because the per-overlay artwork mapping was absent. The final gallery run passes all EFG-6 artwork and load-gating assertions and reports 24/26 overall; the remaining two failures are the recorded unrelated cache-version and timer-source expectations. `git diff --check` passed. Static art maps each Efectos key to a distinct SVG glyph and hue; iframe content stays hidden until the active preview finishes loading. No app/browser inspection was run.
+- EFG-6 correction status: reopened after independent review found that nine cards added to Efectos were missing from `posterArtwork`: `point-drop`, `stream-buddies`, `chat-emojis`, `user-info`, `webcam-frame`, `talking-banner`, `announcement`, `timer`, and `fortune-wheel`. Added a distinct recognizable icon and hue pair for each. The exact-coverage test was not rerun per instruction; correction verification remains pending apart from the requested `git diff --check`.
+- [x] EFG-7 Center and enlarge the active animation inside its catalog card.
+  - Route: delegated direct; the catalog-only preview mode, its scoped effect styling, and deterministic preview test change together.
+  - Authorized scope: `web/static/overlay_animation_widget.js`, `web/static/overlay_animations.css`, `tests/test_animation_preview.cjs`, and this task document.
+  - Acceptance: active catalog animations fill the card preview area and appear centered; editor previews and LIVE effects keep their existing size and placement.
+  - Checks: run `node tests/test_animation_preview.cjs` and `git diff --check`.
+  - Evidence: RED produced 13/14 passing tests because catalog preview sizing left the frame's inherited transform in place. After implementation, `node tests/test_animation_preview.cjs` passed 14/14, including catalog-only iframe transform removal, centered caption, enlarged emblem, and unchanged editor transform. `git diff --check` passed.
+- [x] EFG-8 Apply catalog sizing to widgets and scene environments.
+  - Route: delegated direct; the generic widget, seasonal renderer, original-rain renderer, and shared deterministic gallery coverage need the same catalog-only iframe sizing behavior.
+  - Authorized scope: `web/static/widgets.js`, `web/static/seasonal_overlay.js`, `web/static/rain_original.js`, `tests/test_overlay_gallery.cjs`, and this task document.
+  - Acceptance: previews in Ambiente, Metas, Herramientas, and Favoritos use the full card viewport when `catalog=1`; the editor and LIVE views retain existing sizing and placement.
+  - Checks: run `node tests/test_overlay_gallery.cjs` and `git diff --check`.
+- EFG-8 evidence: the deterministic gallery assertion was RED at 24/27 because generic, seasonal, and original-rain renderers lacked the guarded reset. After implementation, the assertion passes and `node tests/test_overlay_gallery.cjs` reports 25/27 overall. Two existing unrelated failures remain: point-drop cache version expected `webcam-custom-1` versus template `overlay-loading-1`, and timer source expected `timerSource.append(sourceActions,code,sourceResolution)` while production appends only `sourceActions`. `git diff --check` passed.
+- [x] EFG-9 Apply catalog sizing to special microphone and like-fountain previews.
+  - Route: delegated direct; two dedicated preview renderers and deterministic gallery coverage need the same catalog-only frame sizing behavior.
+  - Authorized scope: `web/static/voice_ripple_widget.js`, `web/static/like_fountain.js`, `tests/test_overlay_gallery.cjs`, and this task document.
+  - Acceptance: Herramientas' microphone preview and Animaciones' Fuente de Me gusta fill their card previews when `catalog=1`; their editor and LIVE views retain current sizing.
+  - Checks: run `node tests/test_overlay_gallery.cjs` and `git diff --check`.
+  - Evidence: the expanded deterministic assertion was RED at 24/27 because the microphone and fountain renderers lacked catalog resets. After implementation, `node tests/test_overlay_gallery.cjs` reports 25/27 and the sizing assertion passes across all five renderer entry points. The two remaining failures are the existing point-drop cache-version expectation and timer-source append expectation documented above. `git diff --check` passed.
+
+## Tasks (continued)
+
+- [x] EFG-10 Remove the private-data badge and injected scene-editor button from Overlays, and add a dedicated scene-editor destination.
+  - Route: delegated direct; the template, destination routing/menu policy, and creator bridge injection share one navigation change.
+  - Authorized scope: `web/templates/index.html`, `web/static/shell.js`, `web/static/creator_bridge.js`, and this task document.
+  - Acceptance: remove only the top-right `.overlay-signal` “VISTA PRIVADA / DATOS DE EJEMPLO” badge while preserving labels inside the editor preview; remove the injected “Abrir editor de escenas” button; add an “Editor de escenas” destination immediately below Animaciones in the Overlays submenu; keep `creator-suite` and `creator-scenes` outside `basicDestinations` so Preparar remains Full-mode-only; update relevant static asset cache versions.
+  - Checks: `git diff --check`; no tests are authorized for this task.
+  - Route trigger: coordinated route, template, and bridge behavior changes require reading and editing multiple non-trivial files.
 
 ## Progress and verification
 
@@ -69,9 +103,22 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - EFG-5 complete: every non-compact catalog card has a styled, non-animated poster below its iframe. The poster remains visible at rest and returns when the moving preview stops; gift, like, and goal cards use distinct static artwork. The one-active-preview rule and editor/LIVE paths remain unchanged.
 - EFG-5 test-first evidence: the regression assertion failed before implementation because catalog cards had no static poster. The final `node tests/test_overlay_gallery.cjs` run passes the new interaction/poster test and reports 23/25 overall. The two existing unrelated failures remain: point-drop expects cache version `webcam-custom-1` while the template uses `overlay-loading-1`, and timer source expects `timerSource.append(sourceActions,code,sourceResolution)` while production appends only `sourceActions,code`. `git diff --check` passed.
 - EFG-5 work-unit commit: `cee87f7` (`fix(overlays): restore static card previews`).
+- User approved distinct static thumbnails for every overlay in Efectos; EFG-6 replaces the placeholder art and hides blank iframe content until its preview has loaded.
+- User reported the loaded gift animation is too small and pinned to the card’s upper-left; EFG-7 scopes centering and enlargement to catalog animation previews.
+- EFG-8 complete: generic widgets, seasonal canvas effects, and original rain now remove the gallery’s half-scale iframe transform only when the URL has `catalog=1`. Ordinary editor and LIVE requests retain their existing frame styles.
+- EFG-8 test-first evidence: the CJS gallery test was RED at 24/27 before source edits and GREEN for the new assertion afterward. The final exact gallery command reports 25/27 with the two existing unrelated failures documented above. `git diff --check` passed.
+- User confirmed the same incomplete preview sizing affects Ambiente, Metas, Herramientas, and Favoritos; EFG-8 extends the catalog-only fit behavior to their widget routes.
+- User reported that Herramientas' microphone and Fuente de Me gusta cards still appear incomplete; EFG-9 covers their dedicated preview renderers.
+- EFG-9 complete: voice ripple resets its frame transform only for its `preview=1&catalog=1` sample mode, and like fountain resets only when `catalog=1`. Their LIVE paths remain unchanged.
+- EFG-9 test-first evidence: the expanded CJS assertion was RED at 24/27 before the two renderer edits and GREEN for the catalog-sizing assertion afterward. The exact final gallery command reports 25/27 with the two recorded unrelated failures. `git diff --check` passed.
+- EFG-7 complete: `catalog=1` adds a dedicated body class, removes the gallery iframe's inherited half-scale transform from that iframe only, centers catalog captions, and enlarges event emblems. Editor and LIVE widget sizing do not enter the catalog branch.
+- EFG-7 test-first evidence: the focused CJS assertion was RED at 13/14 before source changes and GREEN at 14/14 afterward. `git diff --check` passed.
+- EFG-6 through EFG-8 work-unit commits: pending the user's delivery-chain choice under the recorded `ask-on-risk` strategy.
 - Test-first applies if the existing preview tests can express the new effects without adding unrelated harnesses.
 - RDD mode could not be read because the `gentle-ai` CLI is unavailable in this session; it remains untouched.
 - Engram mirror: pending because Engram tools are unavailable in this session.
+- EFG-10 Engram mirror: pending because Engram tools are unavailable in this session.
+- EFG-10 complete: removed the top-right private-data badge and bridge-injected editor button; added the “Editor de escenas” destination below Animaciones with its own active navigation state; preserved editor-preview labels and the Full-mode allowlist; bumped the creator bridge and shell asset cache keys. `git diff --check` passed (Git emitted only existing LF-to-CRLF working-copy warnings). Tests were not run as instructed.
 
 ## Next step
 

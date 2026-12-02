@@ -1,6 +1,7 @@
 """Rutas y validación de widgets para OBS y programas de streaming."""
 from __future__ import annotations
 
+import math
 import re
 
 from flask import jsonify, render_template, request
@@ -17,6 +18,7 @@ WIDGET_PANELS = {
     "countdown-custom-2", "countdown-custom-3", "top-gift", "top-streak",
     "gift-counter-1", "gift-counter-2", "gift-counter-3", "latest-gifts",
     "latest-comments", "latest-events", "webcam-frame", "talking-banner", "timer", "fortune-wheel", "point-drop",
+    "pixel-reactor",
 }
 WIDGET_DEFAULTS = dict(
     theme="dark", background="#101925", text_color="#f4f7fc", accent_color="#85dec5",
@@ -55,6 +57,28 @@ def validate_widget_settings(data, panel=None):
         if key in data and type(data[key]) is not bool:
             raise ValueError("Opción inválida")
         result[key] = data.get(key, result[key]) is True
+    if panel == "pixel-reactor":
+        result.update(pixel_mode="equalizer", pixel_color="#65f2cf", pixel_secondary="#ffcb69",
+                      pixel_sensitivity=1.8, pixel_size=6, pixel_motion="system")
+        result["pixel_mode"] = str(data.get("pixel_mode", result["pixel_mode"]))
+        if result["pixel_mode"] not in ("equalizer", "wave", "rain", "aura"):
+            raise ValueError("Modo de Pixel Reactor inválido")
+        for key in ("pixel_color", "pixel_secondary"):
+            color = str(data.get(key, result[key]))
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+                raise ValueError("Color de Pixel Reactor inválido")
+            result[key] = color.lower()
+        sensitivity = data.get("pixel_sensitivity", result["pixel_sensitivity"])
+        if isinstance(sensitivity, bool) or not isinstance(sensitivity, (int, float)) or not math.isfinite(sensitivity):
+            raise ValueError("Sensibilidad de Pixel Reactor inválida")
+        result["pixel_sensitivity"] = max(.5, min(4, float(sensitivity)))
+        size = data.get("pixel_size", result["pixel_size"])
+        if isinstance(size, bool) or not isinstance(size, (int, float)) or not math.isfinite(size):
+            raise ValueError("Tamaño de píxel de Pixel Reactor inválido")
+        result["pixel_size"] = max(3, min(12, int(size)))
+        result["pixel_motion"] = str(data.get("pixel_motion", result["pixel_motion"]))
+        if result["pixel_motion"] not in ("system", "full", "reduced"):
+            raise ValueError("Movimiento de Pixel Reactor inválido")
     if panel == "webcam-frame":
         result['frame_style'] = str(data.get('frame_style', result['frame_style']))
         if result['frame_style'] not in ('glow', 'double', 'corners'):
@@ -113,6 +137,8 @@ def register_widget_routes(app, runtime):
     def widget(panel):
         if panel not in WIDGET_PANELS:
             return "Panel no encontrado", 404
+        if panel == "pixel-reactor":
+            return render_template("pixel_reactor_widget.html")
         return render_template("widget.html", panel=panel)
 
     @app.route("/widget-settings/<panel>", methods=["GET", "POST", "DELETE"])

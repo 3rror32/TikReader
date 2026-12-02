@@ -2,6 +2,7 @@
  let state={amplitude:0},stopped=false,timer,controller;
  const params=new URLSearchParams(location.search);
  const catalog=params.get('preview')==='1'&&params.get('catalog')==='1';
+ if(catalog&&window.frameElement?.style)window.frameElement.style.transform='none';
  function read(){
   if(!catalog)return state;
   // Catalog cards rotate through the shared effects locally, without touching a live feed.

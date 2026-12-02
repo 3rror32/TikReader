@@ -9,13 +9,15 @@ function setup(effect = 'cannon', catalog = false, holdRender = false) {
   const timers = new Map(), intervals = [], renderFinishes = [];
   let fetchCalls = 0, nextTimer = 1, activeRenders = 0, maxActiveRenders = 0;
   const parent = {}, origin = 'http://localhost';
-  const win = {OverlayStudio:{},addEventListener:(name, fn) => {windowListeners[name] = fn;},removeEventListener:name=>{delete windowListeners[name];}};
-  const node = () => ({append(){}, setAttribute(){}, style:{}, classList:{add(){}}, querySelector(){return null;}});
+  const frameElement={style:{transform:''}};
+  const win = {OverlayStudio:{},frameElement,addEventListener:(name, fn) => {windowListeners[name] = fn;},removeEventListener:name=>{delete windowListeners[name];}};
+  const node = () => ({append(){}, setAttribute(){}, style:{}, classList:{values:[],add(value){this.values.push(value);}}, querySelector(){return null;}});
   const root = node();
+  const body={...node(),dataset:{effect}};
   vm.runInNewContext(fs.readFileSync(require.resolve('../web/static/overlay_animation_defaults.js'), 'utf8')+'\n'+fs.readFileSync(require.resolve('../web/static/overlay_animation_widget.js'), 'utf8'), {
     EffectQueue, URL, URLSearchParams, location:{search:`?preview=1${catalog?'&catalog=1':''}`, origin}, parent,
     window:win,
-    document:{body:{...node(),dataset:{effect}},getElementById:()=>root,createElement:tag=>{
+    document:{body,getElementById:()=>root,createElement:tag=>{
       const el = node(); if(tag==='button') buttons.push(el); return el;
     }},
     OverlayAnimationRenderer:{render:(root,key,settings,record,preview)=>{renders.push(settings);records.push(record);rendered.push({key,preview});activeRenders++;maxActiveRenders=Math.max(maxActiveRenders,activeRenders);let resolve;const done=new Promise(r=>resolve=r),finish=()=>{if(activeRenders){activeRenders--;resolve();}};renderFinishes.push(finish);if(!holdRender)finish();return {done,finish,cancel:finish};}},
@@ -24,7 +26,7 @@ function setup(effect = 'cannon', catalog = false, holdRender = false) {
     clearTimeout:id=>timers.delete(id),
     setInterval:(fn,delay)=>{intervals.push({fn,delay});return intervals.length;},
   });
-  return {buttons, renders, records, rendered, win, intervals, fetchCalls:()=>fetchCalls, activeRenders:()=>activeRenders, maxActiveRenders:()=>maxActiveRenders, timerDelays:()=>[...timers.values()].map(timer=>timer.delay), fireTimeout(){const [id,timer]=timers.entries().next().value||[];if(!timer)return false;timers.delete(id);timer.fn();return true;}, finishRender(){renderFinishes.at(-1)?.();}, pagehide(){windowListeners.pagehide?.();}, ready(){win.PixelFXOverlay={};windowListeners['pixelfx:ready']?.();}, message:data=>windowListeners.message({origin,source:parent,data:{type:'animation-preview',...data}})};
+  return {buttons, renders, records, rendered, win, body, frameElement, intervals, fetchCalls:()=>fetchCalls, activeRenders:()=>activeRenders, maxActiveRenders:()=>maxActiveRenders, timerDelays:()=>[...timers.values()].map(timer=>timer.delay), fireTimeout(){const [id,timer]=timers.entries().next().value||[];if(!timer)return false;timers.delete(id);timer.fn();return true;}, finishRender(){renderFinishes.at(-1)?.();}, pagehide(){windowListeners.pagehide?.();}, ready(){win.PixelFXOverlay={};windowListeners['pixelfx:ready']?.();}, message:data=>windowListeners.message({origin,source:parent,data:{type:'animation-preview',...data}})};
 }
 
 test('new event effects render sample data in catalog previews without LIVE polling', async () => {
@@ -66,6 +68,17 @@ test('catalog preview replays only after completion and stops with its iframe', 
   assert.equal(s.activeRenders(),0);
   assert.deepEqual(s.timerDelays(),[]);
   assert.equal(s.fetchCalls(),0);
+});
+
+test('catalog event art fills the card while editor and LIVE widget sizing stays untouched', () => {
+  const catalog=setup('gift-surprise',true),editor=setup('gift-surprise',false);
+  const styles=fs.readFileSync(require.resolve('../web/static/overlay_animations.css'),'utf8');
+  assert.equal(catalog.frameElement.style.transform,'none');
+  assert.equal(editor.frameElement.style.transform,'');
+  assert.deepEqual(catalog.body.classList.values,['catalog-preview']);
+  assert.deepEqual(editor.body.classList.values,[]);
+  assert.match(styles,/body\.catalog-preview \.effect-scene \.effect-caption\{[^}]*top:50%[^}]*left:50%[^}]*transform:translate\(-50%,-50%\)/);
+  assert.match(styles,/body\.catalog-preview \.effect-scene \.effect-toy-emblem\{[^}]*width:clamp\(/);
 });
 
 test('dedicated Pixel FX preview waits for runtime readiness before replaying', async () => {

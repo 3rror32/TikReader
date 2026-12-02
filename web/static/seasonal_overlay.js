@@ -1,6 +1,7 @@
 (()=>{
  'use strict';
  const canvas=document.getElementById('season'),ctx=canvas.getContext('2d'),kind=document.body.dataset.season,params=new URLSearchParams(location.search),preview=params.get('preview')==='1',catalog=params.has('catalog');
+ if(catalog&&window.frameElement?.style)window.frameElement.style.transform='none';
  let settings=JSON.parse(document.getElementById('season-settings').textContent),particles=[],fogLayers=[],w=1,h=1,last=0,elapsed=0,muted=!preview,paused=document.hidden,frameId=0,pollTimer=0,livePush=false,renderedCatalog=false,fogVisibility=preview?1:0,fogTarget=preview?1:0,fogLastFrame=0,fogQuality=0,fogCost=0,fogSamples=0;
  const TAU=Math.PI*2;
  const reduced=()=>settings.motion==='reduced'||settings.motion==='system'&&matchMedia('(prefers-reduced-motion: reduce)').matches;

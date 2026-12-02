@@ -1,0 +1,8 @@
+:root { color-scheme: dark; font-family: "Courier New", monospace; }
+* { box-sizing: border-box; }
+html, body, .pixel-reactor { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+.pixel-reactor { position: fixed; inset: 0; isolation: isolate; }
+canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+@media (prefers-reduced-motion: reduce) {
+  canvas { image-rendering: pixelated; }
+}

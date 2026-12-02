@@ -1,6 +1,7 @@
 (()=>{
  'use strict';
- const root=document.getElementById('effect-stage'),preview=new URLSearchParams(location.search).get('preview')==='1',particles=[];
+ const root=document.getElementById('effect-stage'),params=new URLSearchParams(location.search),preview=params.get('preview')==='1',catalog=params.get('catalog')==='1',particles=[];
+ if(catalog&&window.frameElement?.style)window.frameElement.style.transform='none';
  let settings={size:38,duration:5,color:'#ff75b5',position:'center',show_avatar:true,motion:'full'},epoch=null,cursor=0,last=0;
  const ns='http://www.w3.org/2000/svg';
  function heart(){const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('viewBox','0 0 64 64');path.setAttribute('d','M32 57C25 50 5 36 5 21C5 5 24 1 32 15C40 1 59 5 59 21C59 36 39 50 32 57Z');path.setAttribute('fill','currentColor');svg.append(path);svg.style.width='100%';svg.style.height='100%';return svg;}

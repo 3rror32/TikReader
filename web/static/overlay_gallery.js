@@ -17,12 +17,12 @@
  // Match the catalog to the six destinations in the Overlays menu.
  const sections=[
   {key:'animations',title:'Animaciones',description:'Personaliza las animaciones que acompañan tu LIVE.',icon:'spark',parts:[['Animaciones personalizadas','GIF o video que eliges para tu escena.',groups[0][2].filter(([key])=>key==='animation-custom')]]},
-  {key:'effects',title:'Efectos',description:'Reacciones breves para los eventos del LIVE y ambientes continuos para tu escena.',icon:'effects',parts:[['Reacciones del LIVE','Animaciones breves que responden a regalos, likes y momentos de la comunidad.',groups[0][2].filter(([key])=>key!=='animation-custom')],groups[5],groups[6]]},
-  {key:'tools',title:'Herramientas',description:'Configura los efectos visuales que acompañan tu voz.',icon:'tools',parts:[['Audio en vivo','Personaliza la respuesta visual al sonido de tu micrófono.',[['voice-ripples','Efectos de micrófono']]]] },
+  {key:'effects',title:'Efectos',description:'Reacciones breves para los eventos del LIVE y ambientes continuos para tu escena.',icon:'effects',parts:[['Overlays clave','Accesos directos a los overlays principales de tu LIVE.',[['point-drop','Alcancía en directo'],['stream-buddies','Amigos del directo']]],['Reacciones del LIVE','Animaciones breves que responden a regalos, likes y momentos de la comunidad.',groups[0][2].filter(([key])=>key!=='animation-custom')],groups[5],groups[6],[groups[7][0],groups[7][1],groups[7][2].filter(([key])=>key!=='stream-buddies')],[groups[8][0],groups[8][1],groups[8][2].filter(([key])=>key!=='point-drop')]]},
+  {key:'tools',title:'Herramientas',description:'Configura los efectos visuales que acompañan tu voz.',icon:'tools',parts:[['Audio en vivo','Personaliza la respuesta visual al sonido de tu micrófono.',[['voice-ripples','Efectos de micrófono'],['pixel-reactor','Pixel Reactor']]]] },
   {key:'goals',title:'Metas',description:'Progreso, cuentas regresivas y objetivos personalizados.',icon:'goal',parts:[groups[1],groups[2]]}
  ];
  // Keep the existing widget IDs as variants so saved streaming sources remain valid.
- const variants=new Map(groups.flatMap(group=>group[2]));
+ const variants=new Map([...groups.flatMap(group=>group[2]),['pixel-reactor','Pixel Reactor']]);
  const families=[
   ['goals','Metas y cuenta regresiva',[...groups[1][2],...groups[2][2]]],
   ['gift-counter-1','Contador de regalos',groups[3][2].filter(([key])=>key.startsWith('gift-counter-'))],
@@ -50,7 +50,38 @@
   game:'M7 7h10c3 0 4 3 5 10 0 3-3 3-6-1H8c-3 4-6 4-6 1 1-7 2-10 5-10m0 3v5m-2-2h4m7-2h.01m3 3h.01',
   effects:'M5 19c5 2 9-1 9-6 0-3-2-5-5-5 1-3 4-5 8-4 4 1 5 6 2 9-3 3-8 4-14 1m13-10 2-2m-2-2 2 2',
   tools:'M4 7h16M7 4v6m10 2v8m-3-5h6M4 15h6m-3-3v6',
-  star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3'
+  star:'m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3',
+  heart:'M20.8 8.9c0 5.2-8.8 10.2-8.8 10.2S3.2 14.1 3.2 8.9a4.2 4.2 0 0 1 7.6-2.4l1.2 1.6 1.2-1.6a4.2 4.2 0 0 1 7.6 2.4Z',
+  medal:'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm-3 11 1 8 3-2 3 2 1-8',
+  ring:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z',
+  fountain:'M12 4v7m0-7-3-2m3 2 3-2M5 10l2 2m-2-2-2 3m16-3-2 2m2-2 2 3M12 12l-4 5m4-5 4 5m-4-5v7M5 21h14',
+  coin:'M12 3c5 0 9 2 9 5s-4 5-9 5-9-2-9-5 4-5 9-5Zm-9 5v5c0 3 4 5 9 5s9-2 9-5V8m-18 5c0 3 4 5 9 5',
+  pixel:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h6v2h-6z',
+  welcome:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a8 8 0 0 1 16 0M3 3v18m18-18v18',
+  confetti:'m12 3 2 6 6 2-6 2-2 7-2-7-7-2 7-2 2-6ZM4 4l2 2m12 12 2 2M20 4l-2 2M4 19l2-2',
+  cannon:'M3 10h13l5-4v12l-5-4H3zM7 14l-2 6m10-6 2 6m-9-10V7m5 3V6',
+  runway:'M4 20 12 4l8 16M8 15h8M6 19h12M10 11h4',
+  diamond:'m12 3 8 6-8 12L4 9l8-6Zm-8 6h16M8 9l4 12 4-12m-8-6 4 6 4-6',
+  firefly:'M12 4v5m0 6v5M4 12h5m6 0h5m-2-6-3 3m-6 6-3 3m12 0-3-3M7 7l3 3m2 2 2 2',
+  aurora:'M3 17c3-7 5-7 8 0s5 7 10-1M3 12c3-6 5-6 8 0s5 6 10-1M3 7c3-4 5-4 8 0s5 4 10-1',
+  fog:'M3 8h14M6 12h15M3 16h12M8 20h10',
+  ember:'M12 21a7 7 0 0 0 7-7c0-4-3-6-4-10-1 4-3 4-3 7-2-2-2-4-2-5-3 3-5 5-5 9a7 7 0 0 0 7 6Z',
+  petal:'M12 12C4 11 4 4 10 5c1-5 7-4 6 2 6-1 8 5 1 7 2 6-4 8-6 2-4 5-9 1-3-4Z',
+  bubble:'M12 3a8 8 0 1 0 0 16h2l4 2-1-4a8 8 0 0 0-5-14Zm-3 5h.01M13 7h.01',
+  code:'m8 6-5 6 5 6m8-12 5 6-5 6m-3-14-2 16',
+  snow:'M12 3v18m-8-14 16 10M4 17 20 7m-8-4 2 3m-2-3-2 3m2 15 2-3m-2 3-2-3',
+  leaf:'M20 4C9 4 4 8 4 15a5 5 0 0 0 5 5c7 0 11-5 11-16ZM4 20l9-9m-5 4 5 1m0-5-1-5',
+  wind:'M3 8h13a3 3 0 1 0-3-3M3 12h17a3 3 0 1 1-3 3M3 16h9a3 3 0 1 0-3 3',
+  rain:'M6 7a6 6 0 0 1 12 0 4 4 0 0 1 0 8H6a4 4 0 0 1 0-8Zm2 11-1 3m6-3-1 3m6-3-1 3',
+  drop:'M12 3C9 8 6 11 6 15a6 6 0 0 0 12 0c0-4-3-7-6-12Z'
+ };
+ const posterArtwork={
+  'animation-gift-surprise':{icon:'gift',hue:24},'animation-like-burst':{icon:'heart',hue:345},'animation-goal-celebration':{icon:'medal',hue:43},
+  'animation-energy-ring':{icon:'ring',hue:224},'animation-hearts':{icon:'heart',hue:331},'animation-fountain':{icon:'fountain',hue:195},'animation-coins':{icon:'coin',hue:44},'animation-pixel-fx':{icon:'pixel',hue:176},'animation-welcome':{icon:'welcome',hue:167},'animation-celebration':{icon:'confetti',hue:285},'animation-cannon':{icon:'cannon',hue:26},
+  'animation-vip-runway':{icon:'runway',hue:182},'animation-vip-diamonds':{icon:'diamond',hue:54},'animation-vip-hearts':{icon:'heart',hue:312},
+  'point-drop':{icon:'drop',hue:298},'stream-buddies':{icon:'welcome',hue:124},'chat-emojis':{icon:'heart',hue:279},'user-info':{icon:'welcome',hue:36},
+  'webcam-frame':{icon:'diamond',hue:231},'talking-banner':{icon:'runway',hue:306},'announcement':{icon:'confetti',hue:22},'timer':{icon:'ring',hue:15},'fortune-wheel':{icon:'coin',hue:263},
+  'seasonal-fireflies':{icon:'firefly',hue:76},'seasonal-aurora':{icon:'aurora',hue:202},'seasonal-fog':{icon:'fog',hue:214},'seasonal-embers':{icon:'ember',hue:18},'seasonal-stars':{icon:'star',hue:254},'seasonal-petals':{icon:'petal',hue:338},'seasonal-bubbles':{icon:'bubble',hue:193},'seasonal-digital-rain':{icon:'code',hue:148},'seasonal-snow':{icon:'snow',hue:200},'seasonal-leaves':{icon:'leaf',hue:92},'seasonal-wind':{icon:'wind',hue:161},'seasonal-rain':{icon:'rain',hue:207},'seasonal-rain-original':{icon:'drop',hue:220}
  };
  function icon(kind){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',iconPaths[kind]);svg.append(path);return svg;}
  const descriptions={
@@ -63,6 +94,7 @@
   'animation-vip-runway':'Una entrada especial para tus donadores.','animation-vip-diamonds':'Agradece con una lluvia de diamantes.','animation-vip-hearts':'Dedica una lluvia de corazones a tu comunidad.',
   'seasonal-fireflies':'Luces vivas que flotan y parpadean con profundidad.','seasonal-aurora':'Bandas de color translúcidas que ondulan sobre la escena.','seasonal-fog':'Capas de niebla suave que cruzan la transmisión.','seasonal-embers':'Brasas luminosas y ceniza que ascienden desde la parte inferior.','seasonal-stars':'Estrellas que titilan con destellos fugaces ocasionales.','seasonal-petals':'Pétalos de colores que caen y giran con la brisa.','seasonal-bubbles':'Burbujas transparentes que suben con reflejos de color.','seasonal-digital-rain':'Columnas de símbolos luminosos con estilo tecnológico.',
   'seasonal-rain':'Lluvia transparente con gotas que golpean el cristal y escurren por la pantalla.','seasonal-snow':'Nieve continua como fondo ambiental.','seasonal-leaves':'Hojas que caen para una escena otoñal.','seasonal-wind':'Movimiento suave de viento en tu escena.',
+  'pixel-reactor':'Cuatro efectos pixel art que siguen el sonido del micrófono.',
   'webcam-frame':'Un marco para integrar tu cámara.','talking-banner':'Identifica tu canal con un rótulo.',announcement:'Muestra un anuncio o mensaje de tu escena.',timer:'El tiempo restante, visible para tu audiencia.','fortune-wheel':'Gira la rueda para elegir un resultado.','point-drop':'Los regalos caen dentro de una alcancía interactiva.'
  };
  function describe(key){const family=familyByVariant.get(key);if(family)return `Elige entre ${family[2].length} variantes y personaliza su configuración.`;if(descriptions[key])return descriptions[key];return 'Personaliza este elemento para tu escena.';}
@@ -77,7 +109,7 @@
  const piggySidebar=el('div',undefined,'piggy-sidebar');piggySidebar.hidden=true;workbench.append(piggySidebar);
  function showGameControls(key){
   for(const [game,node] of gameControls)node.hidden=game!==key;
-  const active=gameControls.has(key),piggy=key==='point-drop',timer=key==='timer',dropArena=gameControls.get('point-drop')?.querySelector('.drop-arena');gameHost.hidden=!active;appearance.hidden=!active||piggy||timer;if(dropArena)dropArena.hidden=piggy;
+  const active=gameControls.has(key),piggy=key==='point-drop',timer=key==='timer',pixel=key==='pixel-reactor',dropArena=gameControls.get('point-drop')?.querySelector('.drop-arena');gameHost.hidden=!active;appearance.hidden=!active||piggy||timer||pixel;if(dropArena)dropArena.hidden=piggy;
   $('overlay-editor').classList.toggle('piggy-editor',piggy);
   $('overlay-editor').classList.toggle('timer-editor',timer);if(piggy)form.hidden=true;
   piggySidebar.hidden=!piggy;
@@ -85,10 +117,10 @@
   else{stage.append(sourceActions,code);if(piggy){piggySidebar.append(gameHost);}else{workbench.before(gameHost,appearance);workbench.insertBefore(form,piggySidebar);}}
   frame.title=piggy?'Alcancía en directo':'Vista previa con datos de ejemplo';
   const timerKeys=new Set(['canvas_format','background','text_color','accent_color','border_color','font_family','font_size','title_size','alignment','radius','opacity','show_background']);
-  for(const input of controls.querySelectorAll('[data-key]'))input.closest('label').hidden=piggy&&!['canvas_format','text_color','accent_color','font_family','font_size','title_size'].includes(input.dataset.key)||timer&&!timerKeys.has(input.dataset.key)&&!input.closest('.timer-overlay-options');
-  controls.querySelector('.overlay-style-section').hidden=piggy;
+  for(const input of controls.querySelectorAll('[data-key]'))input.closest('label').hidden=piggy&&!['canvas_format','text_color','accent_color','font_family','font_size','title_size'].includes(input.dataset.key)||timer&&!timerKeys.has(input.dataset.key)&&!input.closest('.timer-overlay-options')||pixel&&input.dataset.key!=='canvas_format'&&!pixelBox.contains(input);
+  controls.querySelector('.overlay-style-section').hidden=piggy||pixel;
   const layoutGroup=controls.querySelectorAll('.overlay-control-group')[1];if(layoutGroup)layoutGroup.hidden=false;
-  timerBox.hidden=!timer;webcamBox.hidden=key!=='webcam-frame';
+  timerBox.hidden=!timer;webcamBox.hidden=key!=='webcam-frame';pixelBox.hidden=!pixel;
   if(key==='webcam-frame'){const applicable=new Set(['theme','accent_color','border_color','font_family','title_size','canvas_format','alignment','animation','radius','opacity','show_background','show_connection']);for(const input of controls.querySelectorAll('[data-key]'))if(!input.closest('.webcam-overlay-options'))input.closest('label').hidden=!applicable.has(input.dataset.key);}
   styleHeading.textContent=timer?'Diseños del temporizador':'Estilos rápidos';
   colorSection.querySelector('summary').textContent=timer?'Color y tipografía':'Colores y texto';
@@ -96,7 +128,7 @@
   font.closest('label').querySelector('span').textContent=timer?'Fuente de los números':'Fuente';
   fontSize.closest('label').querySelector('span').textContent=timer?'Tamaño de los números':'Contenido';
   titleSize.closest('label').querySelector('span').textContent=timer?'Tamaño del texto superior':key==='webcam-frame'?'Tamaño de etiquetas':'Títulos';
-  editorCopy.textContent=key==='point-drop'?'Una sola alcancía en directo. Ajusta su caída y apariencia aquí; guarda los cambios para publicarlos.':timer?'':active?'Los controles actúan en directo. La vista previa de apariencia usa datos de ejemplo; guarda el estilo para publicarlo.':defaultEditorCopy;
+  editorCopy.textContent=key==='point-drop'?'Una sola alcancía en directo. Ajusta su caída y apariencia aquí; guarda los cambios para publicarlos.':pixel?'Cuatro modos pixel art reaccionan al micrófono. Guarda tus ajustes para publicarlos en tu fuente de navegador.':timer?'':active?'Los controles actúan en directo. La vista previa de apariencia usa datos de ejemplo; guarda el estilo para publicarlo.':defaultEditorCopy;
  }
  window.OverlayGallery={registerGameControls(key,node){
   node.removeAttribute('data-section');node.dataset.overlayGame=key;node.hidden=true;
@@ -131,16 +163,20 @@
   webcamInputs.push(field(group,'Mostrar etiqueta',prefix+'visible','checkbox'),field(group,'Texto',prefix+'text','text'),field(group,'Posición',prefix+'position','select',[['top-left','Arriba izquierda'],['top-right','Arriba derecha'],['bottom-left','Abajo izquierda'],['bottom-right','Abajo derecha'],['custom','Posición libre']]),field(group,'Color del texto',prefix+'color','color'),field(group,'Fondo de etiqueta',prefix+'background','color'));
   for(const [axis,title] of [['x','Horizontal (%)'],['y','Vertical (%)']]){const input=field(group,title,prefix+axis);input.min=0;input.max=100;webcamInputs.push(input);}
  }
+ const pixelBox=el('section',undefined,'overlay-control-group pixel-reactor-controls');pixelBox.hidden=true;pixelBox.append(el('h4','Pixel Reactor'));
+ const pixelGrid=el('div',undefined,'overlay-control-grid');pixelBox.append(pixelGrid);controls.append(pixelBox);
+ const pixelInputs=[field(pixelGrid,'Modo','pixel_mode','select',[['equalizer','Ecualizador 8-bit'],['wave','Onda pixel'],['rain','Lluvia reactiva'],['aura','Aura pixel']]),field(pixelGrid,'Color principal','pixel_color','color'),field(pixelGrid,'Color secundario','pixel_secondary','color'),field(pixelGrid,'Sensibilidad','pixel_sensitivity','range'),field(pixelGrid,'Tamaño de píxel','pixel_size','range'),field(pixelGrid,'Movimiento','pixel_motion','select',[['system','Según el sistema'],['full','Animado'],['reduced','Reducido']])];pixelInputs[3].min=.5;pixelInputs[3].max=4;pixelInputs[3].step=.1;pixelInputs[4].min=3;pixelInputs[4].max=12;
  const timerDefaults={timer_title:'TIEMPO RESTANTE',timer_format:'hms',timer_warning_seconds:30,timer_show_label:true,timer_show_state:true,timer_digit_animation:'flip',timer_animation_speed:420,timer_glow:true};
  const webcamDefaults={frame_style:'glow',frame_width:8,label_primary_text:'TIKREADER',label_primary_visible:true,label_primary_position:'bottom-left',label_primary_x:0,label_primary_y:100,label_primary_color:'#132f3a',label_primary_background:'#5de0f1',label_secondary_text:'LIVE',label_secondary_visible:true,label_secondary_position:'top-right',label_secondary_x:100,label_secondary_y:0,label_secondary_color:'#132f3a',label_secondary_background:'#5de0f1'};
- const normalizeSettings=(key,value)=>key==='timer'?{...timerDefaults,...value}:key==='webcam-frame'?{...webcamDefaults,...value}:value;
+ const pixelDefaults={pixel_mode:'equalizer',pixel_color:'#65f2cf',pixel_secondary:'#ffcb69',pixel_sensitivity:1.8,pixel_size:6,pixel_motion:'system'};
+ const normalizeSettings=(key,value)=>key==='timer'?{...timerDefaults,...value}:key==='webcam-frame'?{...webcamDefaults,...value}:key==='pixel-reactor'?{...pixelDefaults,...value}:value;
  const goalBox=el('section',undefined,'overlay-control-group');goalBox.hidden=true;controls.append(goalBox);
  const goalTitle=field(goalBox,'Título del objetivo','goal_title','text'),goalTarget=field(goalBox,'Meta','goal_target'),goalValue=field(goalBox,'Valor actual (objetivo personalizado)','goal_value'),goalGift=field(goalBox,'Nombre del regalo a contar','goal_gift','text');
  const goalSave=el('button','Guardar objetivo');goalSave.type='button';goalBox.append(goalSave);goalSave.onclick=async()=>{if(goalSave.disabled)return;if(!(window.I18n?.confirm??confirm)('¿Guardar este objetivo? El cambio se aplicará al overlay usado por tu programa de streaming.'))return;const key=selected;goalSave.disabled=true;try{await api(`/overlay-goals/${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:goalTitle.value,goal:Number(goalTarget.value),value:Number(goalValue.value),gift:goalGift.value})});status.textContent='Aplicado al overlay · objetivo guardado para la transmisión.'}catch(e){status.textContent=window.I18n?.t?.('No se aplicó el cambio. {error}',{error:e.message})??`No se aplicó el cambio. ${e.message}`}finally{goalSave.disabled=false}};
  async function loadGoal(key){goalBox.hidden=!/^(goal-|countdown-|gift-counter-)/.test(key);if(goalBox.hidden)return;const d=await api(`/overlay-goals/${key}`);if(selected!==key||editor.hidden)return;goalTitle.value=d.settings.title;goalTarget.value=d.settings.goal;goalValue.value=d.settings.value;goalGift.value=d.settings.gift;goalValue.parentElement.hidden=!key.includes('custom');goalGift.parentElement.hidden=!key.startsWith('gift-counter-')}
  const inputs=[theme,background,textColor,accent,border,font,fontSize,titleSize,canvasFormat,alignment,layout,animation,radius,opacity,maxItems,...Object.values(bools)],timerInputs=[timerTitle,timerFormat,timerDigitAnimation,timerAnimationSpeed,timerWarning,timerGlow,timerShowLabel,timerShowState];
- function read(){const out={};for(const input of [...inputs,...(selected==='timer'?timerInputs:selected==='webcam-frame'?webcamInputs:[])])out[input.dataset.key]=input.type==='checkbox'?input.checked:input.type==='number'||input.type==='range'?Number(input.value):input.value;return out}
- function fill(){for(const input of [...inputs,...(selected==='timer'?timerInputs:selected==='webcam-frame'?webcamInputs:[])]){const value=settings[input.dataset.key];if(input.type==='checkbox')input.checked=!!value;else if(value!==undefined)input.value=value}OverlayCanvas.apply(canvasFormat.value);markPreset()}
+ function read(){const out={};for(const input of [...inputs,...(selected==='timer'?timerInputs:selected==='webcam-frame'?webcamInputs:selected==='pixel-reactor'?pixelInputs:[])])out[input.dataset.key]=input.type==='checkbox'?input.checked:input.type==='number'||input.type==='range'?Number(input.value):input.value;return out}
+ function fill(){for(const input of [...inputs,...(selected==='timer'?timerInputs:selected==='webcam-frame'?webcamInputs:selected==='pixel-reactor'?pixelInputs:[])]){const value=settings[input.dataset.key];if(input.type==='checkbox')input.checked=!!value;else if(value!==undefined)input.value=value}OverlayCanvas.apply(canvasFormat.value);markPreset()}
  function markPreset(){for(const b of presetGrid.children)b.classList.toggle('active',b.dataset.preset===theme.value)}
  function preview(){if(!selected||settingsPanel!==selected)return;const value=read();if(selected==='timer')gameControls.get('timer')?.applyOverlaySettings?.(value);frame.contentWindow?.postMessage({type:'widget-preview-settings',settings:value,goal:goalBox.hidden?null:{title:goalTitle.value,goal:Number(goalTarget.value),value:Number(goalValue.value),gift:goalGift.value}},location.origin)}
  function choosePreset(key){const p=presets[key];theme.value=key;[background.value,textColor.value,accent.value,border.value,opacity.value]=p;markPreset();preview();status.textContent=selected==='timer'?'Diseño en vista previa. Guarda para publicarlo.':'Estilo aplicado a la vista privada. Guarda para enviarlo al programa de streaming.'}
@@ -156,12 +192,14 @@
   if(inFavorites){const next=favoritesGrid.querySelector('.overlay-favorite')||$('overlay-favorites-title');next.focus({preventScroll:true});}
   $('overlay-catalog-status').textContent=`${entries.get(key)} ${wasFavorite?'quitado de':'añadido a'} favoritos.${saved?'':' No se pudo guardar en este navegador; se conservará mientras esta página siga abierta.'}`;
  }
- let activeCardPreview=null;
+ let activeCardPreview=null,previewRevealTimer=0;
  function stopCardPreview(cardOrFrame){
   const preview=cardOrFrame?.tagName==='IFRAME'?cardOrFrame:cardOrFrame?.querySelector?.('iframe');
   if(!preview)return;
+  if(activeCardPreview===preview&&previewRevealTimer){clearTimeout(previewRevealTimer);previewRevealTimer=0;}
   if(activeCardPreview===preview)activeCardPreview=null;
-  if(preview.parentElement)preview.parentElement.dataset.previewActive='false';
+  preview.dataset.previewActive='false';preview.dataset.previewLoaded='false';
+  if(preview.parentElement){preview.parentElement.dataset.previewActive='false';preview.parentElement.dataset.previewReady='false';}
   const source=preview.getAttribute('src');
   if(source&&source!=='about:blank'){preview.dataset.previewSource=source;preview.src='about:blank';}
  }
@@ -170,7 +208,8 @@
   if(!preview||document.hidden||card.hidden||preview.dataset.inViewport==='false'||!preview.dataset.previewSource)return;
   if(activeCardPreview===preview)return;
   if(activeCardPreview)stopCardPreview(activeCardPreview);
-  if(preview.parentElement)preview.parentElement.dataset.previewActive='true';
+  preview.dataset.previewActive='true';preview.dataset.previewLoaded='false';
+  if(preview.parentElement){preview.parentElement.dataset.previewActive='true';preview.parentElement.dataset.previewReady='false';}
   activeCardPreview=preview;preview.src=preview.dataset.previewSource;
  }
  const previewObserver=new IntersectionObserver(entries=>{
@@ -201,11 +240,11 @@
   const choose=el('button',undefined,'overlay-card-open');choose.type='button';choose.setAttribute('aria-label',`Configurar ${label}`);
   const viewport=el('span',undefined,compact?'overlay-favorite-symbol':'overlay-card-preview');if(compact){const section=sections.find(section=>section.parts.some(part=>part[2].some(item=>item[0]===key)));viewport.append(icon(section.icon));}else{
    const section=sections.find(section=>section.parts.some(part=>part[2].some(item=>item[0]===key)));
-   const poster=el('span',undefined,'overlay-card-poster');poster.dataset.effect=key;
-   const mark=el('span',key==='like-burst'?'♥':undefined,`overlay-card-poster-mark${key==='like-burst'?' overlay-card-poster-heart':''}`);
-   if(key!=='like-burst')mark.append(icon(key==='gift-surprise'?'gift':key==='goal-celebration'?'goal':section?.icon||'spark'));
-   poster.append(mark,el('span','Muestra estática','overlay-card-poster-label'));
-   const mini=el('iframe');mini.loading='lazy';mini.src='about:blank';mini.dataset.previewSource=key==='animation-energy-ring'?'/static/energy_ring_preview.html?preview=1&catalog=1':`/widget/${key}?preview=1&catalog=1`;mini.title=`Vista previa de ${label}`;mini.tabIndex=-1;mini.setAttribute('aria-hidden','true');mini.setAttribute('sandbox','allow-scripts allow-same-origin');viewport.append(poster,mini);previewObserver.observe(mini);card.addEventListener('pointerenter',()=>activateCardPreview(card));card.addEventListener('pointerleave',()=>stopCardPreview(card));card.addEventListener('focusin',()=>activateCardPreview(card));card.addEventListener('focusout',event=>{if(!event.relatedTarget||!card.contains(event.relatedTarget))stopCardPreview(card);});
+   const artwork=posterArtwork[key];
+   const poster=el('span',undefined,'overlay-card-poster');poster.dataset.effect=key;poster.dataset.artwork=artwork?.icon||section?.icon||'spark';
+   const mark=el('span',undefined,'overlay-card-poster-mark');mark.style.setProperty('--poster-hue',artwork?.hue??188);mark.append(icon(artwork?.icon||section?.icon||'spark'));
+   poster.append(mark);
+   const mini=el('iframe');mini.loading='lazy';mini.src='about:blank';mini.dataset.previewSource=key==='animation-energy-ring'?'/static/energy_ring_preview.html?preview=1&catalog=1':`/widget/${key}?preview=1&catalog=1`;mini.title=`Vista previa de ${label}`;mini.tabIndex=-1;mini.setAttribute('aria-hidden','true');mini.setAttribute('sandbox','allow-scripts allow-same-origin');mini.addEventListener('load',()=>{if(activeCardPreview!==mini||mini.dataset.previewActive!=='true'||mini.getAttribute('src')!==mini.dataset.previewSource)return;if(previewRevealTimer)clearTimeout(previewRevealTimer);previewRevealTimer=setTimeout(()=>{previewRevealTimer=0;if(activeCardPreview===mini&&mini.dataset.previewActive==='true'){mini.dataset.previewLoaded='true';viewport.dataset.previewReady='true';}},180);});viewport.append(poster,mini);previewObserver.observe(mini);card.addEventListener('pointerenter',()=>activateCardPreview(card));card.addEventListener('pointerleave',()=>stopCardPreview(card));card.addEventListener('focusin',()=>activateCardPreview(card));card.addEventListener('focusout',event=>{if(!event.relatedTarget||!card.contains(event.relatedTarget))stopCardPreview(card);});
   }
   const copy=el('span',undefined,'overlay-card-copy');copy.append(el('strong',label,'overlay-card-name'),el('span',describe(key),'overlay-card-description'),el('span','Configurar →','overlay-card-cta'));
   choose.append(viewport,copy);choose.onclick=()=>{returnKey=key;select(key,label,card);};
@@ -216,7 +255,7 @@
   if(activeCardPreview)stopCardPreview(activeCardPreview);
   favoritesGrid.replaceChildren();$('overlay-favorites-count').textContent=favorites.size?`${favorites.size} guardados`:'';
   if(!favorites.size){const empty=el('div',undefined,'overlay-favorites-empty');empty.append(icon('star'),el('p','Pulsa la estrella de un overlay para guardarlo aquí.'));favoritesGrid.append(empty);return;}
-  for(const key of favorites)favoritesGrid.append(createCard(key,entries.get(key),catalogMode!=='favorites'));
+  for(const key of favorites)favoritesGrid.append(createCard(key,entries.get(key)));
  }
  function renderCategory(index){
   if(activeCardPreview)stopCardPreview(activeCardPreview);

@@ -1,6 +1,7 @@
 // Integration only: original.js is the byte-for-byte upstream Raindrop FX bundle.
 (()=>{
- const canvas=document.getElementById('original-rain'),preview=new URLSearchParams(location.search).get('preview')==='1';
+ const canvas=document.getElementById('original-rain'),params=new URLSearchParams(location.search),preview=params.get('preview')==='1',catalog=params.has('catalog');
+ if(catalog&&window.frameElement?.style)window.frameElement.style.transform='none';
  let settings=JSON.parse(document.getElementById('season-settings').textContent),fx,ready=false,muted=!preview,last=0,total=0,background='',loading=false,revision=0;
  let viewportWidth=0,viewportHeight=0,resizeFrame=0;
  function example(){

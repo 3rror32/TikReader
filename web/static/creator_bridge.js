@@ -11,8 +11,6 @@
   if(event.data?.type==='creator-open')window.Shell?.show(event.data.section);
   if(event.data?.type==='creator-rules-changed')window.dispatchEvent(new Event('tikreader:rules-changed'));
  });
- const section=document.querySelector('[data-section="overlay-gallery"]');
- if(section){const button=document.createElement('button');button.textContent='Abrir editor de escenas';button.type='button';button.style.cssText='margin:10px 0 18px';button.onclick=()=>window.Shell?.show('creator-scenes');section.prepend(button)}
  const notified=new Set();
  async function reminders(){try{
   const response=await fetch('/creator-api/calendar',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!response.ok)return;const data=await response.json(),now=Date.now()/1000;

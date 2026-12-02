@@ -88,6 +88,10 @@ window.Shell=(()=>{
             "overlay-animations"
           ],
           [
+            "Editor de escenas",
+            "creator-scenes"
+          ],
+          [
             "Efectos",
             "overlay-effects"
           ],
@@ -288,7 +292,7 @@ window.Shell=(()=>{
   else if(key==='overlay-custom')viewKey='custom-overlays';
   else if(overlaySections.has(key.slice(8))&&key.startsWith('overlay-')){viewKey='overlay-gallery';overlaySection=key.slice(8);}
   else if(key==='creator-suite'||(key.startsWith('creator-')&&creatorTabs.has(key.slice(8)))){
-   activeKey='creator-suite';viewKey='creator-suite';creatorTab=key==='creator-suite'?'scenes':key.slice(8);
+   activeKey=key==='creator-scenes'?'creator-scenes':'creator-suite';viewKey='creator-suite';creatorTab=key==='creator-suite'?'scenes':key.slice(8);
   }
   else if(key!=='live'&&!views.has(key)&&!destinationLabels.has(key))return null;
   return {key,activeKey,viewKey,overlaySection,creatorTab,game};
