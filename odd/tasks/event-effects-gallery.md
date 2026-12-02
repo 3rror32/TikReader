@@ -59,7 +59,7 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - User approved EFG-4: show static card placeholders and animate only the card being explored, one at a time.
 - EFG-4 complete: catalog card iframes start at `about:blank`; pointer hover or keyboard focus starts the matching preview. Switching/leaving, filtering, category changes, editor selection, offscreen visibility, tab hiding, and iframe removal stop the active card preview. The selected editor iframe remains on its existing path.
 - EFG-4 test-first evidence: the interaction test failed before implementation because lifecycle helpers were absent. After implementation, the new card interaction test and existing microphone-card interaction test pass. `node tests/test_overlay_gallery.cjs` reports 23/25 passing; two unrelated existing assertions still fail: the cache-version test expects `webcam-custom-1` while `index.html` uses `overlay-loading-1`, and the timer source test expects `timerSource.append(sourceActions,code,sourceResolution)` while the current source appends only `sourceActions,code`. `git diff --check` passed.
-- EFG-4 work-unit commit: pending.
+- EFG-4 work-unit commit: `916e16c` (`perf(overlays): limit catalog preview animations`).
 - Test-first applies if the existing preview tests can express the new effects without adding unrelated harnesses.
 - RDD mode could not be read because the `gentle-ai` CLI is unavailable in this session; it remains untouched.
 - Engram mirror: pending because Engram tools are unavailable in this session.
