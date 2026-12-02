@@ -113,13 +113,16 @@ The Overlays catalog already has an Efectos destination for ambient visuals, whi
 - EFG-9 test-first evidence: the expanded CJS assertion was RED at 24/27 before the two renderer edits and GREEN for the catalog-sizing assertion afterward. The exact final gallery command reports 25/27 with the two recorded unrelated failures. `git diff --check` passed.
 - EFG-7 complete: `catalog=1` adds a dedicated body class, removes the gallery iframe's inherited half-scale transform from that iframe only, centers catalog captions, and enlarges event emblems. Editor and LIVE widget sizing do not enter the catalog branch.
 - EFG-7 test-first evidence: the focused CJS assertion was RED at 13/14 before source changes and GREEN at 14/14 afterward. `git diff --check` passed.
-- EFG-6 through EFG-8 work-unit commits: pending the user's delivery-chain choice under the recorded `ask-on-risk` strategy.
+- User chose `Apilar hacia main`; the combined event-effects work unit is recorded in commit `5b82a0b` (`feat(overlays): complete effects gallery and previews`).
 - Test-first applies if the existing preview tests can express the new effects without adding unrelated harnesses.
 - RDD mode could not be read because the `gentle-ai` CLI is unavailable in this session; it remains untouched.
 - Engram mirror: pending because Engram tools are unavailable in this session.
 - EFG-10 Engram mirror: pending because Engram tools are unavailable in this session.
 - EFG-10 complete: removed the top-right private-data badge and bridge-injected editor button; added the “Editor de escenas” destination below Animaciones with its own active navigation state; preserved editor-preview labels and the Full-mode allowlist; bumped the creator bridge and shell asset cache keys. `git diff --check` passed (Git emitted only existing LF-to-CRLF working-copy warnings). Tests were not run as instructed.
+- EFG-6 correction: added distinct artwork icon and hue pairs for the nine cards added to Efectos. `git diff --check` passed; the exact artwork-coverage test was not rerun.
+- Local main integration: fast-forwarded `main` from `e53f02c` to `5b82a0b`, integrating the only local branch reported by `git branch --no-merged main` (`codex/event-effects-gallery`). No remote was fetched or pushed.
+- RDD assessment and status were unavailable because the `gentle-ai` CLI is not installed in this session; no review receipt is claimed.
 
 ## Next step
 
-The previewable effects are ready in the feature branch. Open TikReader → Overlays → Efectos to inspect them. A visual screenshot, RDD status, and the Engram mirror remain pending as recorded above.
+The previewable effects are integrated into local `main`. Open TikReader → Overlays → Efectos to inspect them. A visual screenshot, RDD status, and the Engram mirror remain pending as recorded above.
